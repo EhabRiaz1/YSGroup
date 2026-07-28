@@ -4,293 +4,457 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YS Group — Trading · Entertainment · Technologies</title>
+<meta name="description" content="A diversified group spanning cotton trading, premium cinema and applied artificial intelligence — headquartered in Lahore, with offices in Dubai, Multan and Canada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --navy:#0a2540; --deep:#06182b; --blue:#1565c0; --azure:#2a7fd4;
-    --sky:#e8f1fb; --mist:#f5f8fc; --line:#d6e2f0; --ink:#102a43;
-    --slate:#486581; --white:#ffffff; --gold:#c9a24b;
-    --shadow:0 18px 48px -22px rgba(10,37,64,.35);
+    --obsidian:#07080a;
+    --panel:#0b0d10;
+    --panel-2:#101318;
+    --raise:#14181e;
+    --gold:#c9a24b;
+    --gold-lt:#e0c489;
+    --gold-dim:rgba(201,162,75,.34);
+    --hair:rgba(255,255,255,.09);
+    --hair-2:rgba(255,255,255,.055);
+    --bone:#f3f0e9;
+    --text:#b9c0ca;
+    --muted:#7d8593;
+    --steel:#9fb6cc;
+    --ease:cubic-bezier(.22,.61,.36,1);
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased}
-  h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;font-weight:600;line-height:1.12;letter-spacing:-.01em}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    color:var(--text);
+    line-height:1.7;
+    font-weight:300;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 620px at 82% 6%, rgba(201,162,75,.13), transparent 62%),
+      radial-gradient(1100px 780px at 12% 0%, rgba(70,110,160,.14), transparent 66%),
+      var(--obsidian);
+    background-attachment:fixed;
+    /* no overflow-x:hidden here — it turns body into a scroll container and
+       breaks the sticky auditorium stage */
+  }
+  h1,h2,h3,h4,.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;line-height:1.08;letter-spacing:-.005em;color:var(--bone)}
+  .stat .num,.venue .meta span b,.dir .portrait text{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
   a{color:inherit;text-decoration:none}
   img,svg{display:block;max-width:100%}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  ::selection{background:var(--gold);color:#07080a}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 32px}
 
-  header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
-  .nav{display:flex;align-items:center;justify-content:space-between;height:74px}
-  .brand{display:flex;align-items:center;gap:13px;cursor:pointer}
-  .mark{width:42px;height:42px;border-radius:9px;background:linear-gradient(145deg,var(--navy),var(--blue));display:grid;place-items:center;color:#fff;font-family:'Fraunces',serif;font-weight:700;font-size:18px;box-shadow:0 6px 18px -6px rgba(21,101,192,.5)}
-  .brand-text b{font-family:'Fraunces',serif;font-size:19px;font-weight:600;letter-spacing:.01em;display:block;color:var(--navy)}
-  .brand-text span{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--slate)}
-  .tabs{display:flex;gap:6px}
-  .tab{border:none;background:transparent;cursor:pointer;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;color:var(--slate);padding:10px 16px;border-radius:8px;transition:.22s}
-  .tab:hover{color:var(--navy);background:var(--mist)}
-  .tab.active{color:var(--white);background:var(--navy)}
-  .menu-btn{display:none;background:none;border:none;cursor:pointer;flex-direction:column;gap:5px;padding:8px}
-  .menu-btn span{width:24px;height:2px;background:var(--navy);border-radius:2px}
+  /* ---------- WebGL backdrop ---------- */
+  #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.6s var(--ease)}
+  #gl.ready{opacity:1}
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-  .panel{display:none;animation:fade .5s ease}
-  .panel.active{display:block}
-  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  /* ---------- Preloader ---------- */
+  #boot{position:fixed;inset:0;z-index:900;background:var(--obsidian);display:grid;place-items:center;transition:opacity .9s var(--ease),visibility .9s}
+  #boot.done{opacity:0;visibility:hidden}
+  #boot .bm{font-family:'Cormorant Garamond',serif;font-size:34px;letter-spacing:.42em;color:var(--gold);padding-left:.42em;animation:pulse 2.2s var(--ease) infinite}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
 
-  .hero{position:relative;min-height:84vh;display:flex;align-items:center;overflow:hidden;background:var(--deep)}
-  .hero-art{position:absolute;inset:0;z-index:0;width:100%;height:100%}
-  .hero-inner{position:relative;z-index:2;color:#fff;max-width:760px;padding:90px 0}
-  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#bcd4ee;margin-bottom:24px;font-weight:600}
-  .eyebrow::before{content:'';width:34px;height:1px;background:var(--gold)}
-  .hero h1{font-size:clamp(2.6rem,6vw,4.4rem);color:#fff;margin-bottom:22px}
-  .hero h1 em{font-style:italic;color:#9ec6f0;font-weight:400}
-  .hero p{font-size:clamp(1.05rem,1.6vw,1.26rem);color:#d4e3f4;max-width:600px;font-weight:300}
-  .hero-cta{margin-top:38px;display:flex;gap:16px;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;gap:9px;padding:14px 28px;border-radius:9px;font-size:14.5px;font-weight:600;transition:.22s;cursor:pointer;border:1px solid transparent;font-family:'Inter',sans-serif}
-  .btn-light{background:#fff;color:var(--navy)}
-  .btn-light:hover{background:var(--sky);transform:translateY(-2px)}
-  .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
-  .btn-ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
-  .btn-solid{background:var(--blue);color:#fff}
-  .btn-solid:hover{background:var(--azure);transform:translateY(-2px)}
+  /* ---------- Header ---------- */
+  header{position:fixed;top:0;left:0;right:0;z-index:200;transition:background .5s var(--ease),border-color .5s var(--ease),backdrop-filter .5s}
+  header{border-bottom:1px solid transparent}
+  /* keeps the nav legible where the globe passes behind it */
+  header::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+    background:linear-gradient(to bottom,rgba(7,8,10,.92),rgba(7,8,10,.45) 60%,rgba(7,8,10,0));transition:opacity .5s var(--ease)}
+  header.solid::before{opacity:0}
+  header.solid{background:rgba(7,8,10,.78);backdrop-filter:saturate(150%) blur(16px);border-bottom-color:var(--hair-2)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:86px}
+  .brand{display:flex;align-items:center;gap:15px;cursor:pointer}
+  .mark{width:44px;height:44px;border:1px solid var(--gold-dim);display:grid;place-items:center;color:var(--gold);
+    font-family:'Cormorant Garamond',serif;font-size:19px;letter-spacing:.06em;transition:.4s var(--ease);background:rgba(201,162,75,.05)}
+  .brand:hover .mark{border-color:var(--gold);background:rgba(201,162,75,.12)}
+  .brand-text b{font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:400;letter-spacing:.16em;display:block;color:var(--bone);line-height:1.1}
+  .brand-text span{font-size:9.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  .tabs{display:flex;gap:4px;align-items:center}
+  .tab{border:none;background:transparent;cursor:pointer;font-family:'Inter',sans-serif;font-size:11px;font-weight:400;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:12px 18px;transition:.35s var(--ease);position:relative}
+  .tab::after{content:'';position:absolute;left:18px;right:18px;bottom:4px;height:1px;background:var(--gold);
+    transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+  .tab:hover{color:var(--bone)}
+  .tab:hover::after{transform:scaleX(1)}
+  .tab.active{color:var(--gold-lt)}
+  .tab.active::after{transform:scaleX(1)}
+  .menu-btn{display:none;background:none;border:1px solid var(--hair);cursor:pointer;flex-direction:column;gap:5px;padding:12px;align-items:center;justify-content:center}
+  .menu-btn span{width:20px;height:1px;background:var(--bone);transition:.35s var(--ease)}
 
-  section.block{padding:96px 0}
-  .block.alt{background:var(--mist)}
-  .block.dark{background:var(--navy);color:#fff}
-  .sec-head{max-width:680px;margin-bottom:54px}
-  .sec-head .kicker{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:12px}
-  .sec-head .kicker::before{content:'';width:28px;height:1px;background:var(--blue)}
-  .dark .sec-head .kicker{color:#7fb0e6}
-  .dark .sec-head .kicker::before{background:#7fb0e6}
-  .sec-head h2{font-size:clamp(2rem,3.6vw,2.9rem);margin-bottom:18px;color:var(--navy)}
-  .dark .sec-head h2{color:#fff}
-  .sec-head p{font-size:1.08rem;color:var(--slate)}
-  .dark .sec-head p{color:#b9cde4}
+  /* ---------- Panels ---------- */
+  .panel{display:none}
+  .panel.active{display:block;animation:panelIn .8s var(--ease)}
+  @keyframes panelIn{from{opacity:0}to{opacity:1}}
 
-  .grid{display:grid;gap:26px}
+  /* ---------- Hero ---------- */
+  .hero{position:relative;z-index:2;min-height:100svh;display:flex;align-items:center;background:transparent;padding:130px 0 90px}
+  .hero.short{min-height:82svh}
+  .hero::before{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(95deg,rgba(7,8,10,.97) 0%,rgba(7,8,10,.93) 42%,rgba(7,8,10,.55) 66%,rgba(7,8,10,0) 88%)}
+  .hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:220px;pointer-events:none;
+    background:linear-gradient(to bottom,transparent,var(--obsidian))}
+  /* as a flex item this would otherwise shrink-to-fit and auto-centre, so the
+     hero copy would sit at a different x on every tab */
+  .hero-inner{position:relative;z-index:3;width:100%}
+  .eyebrow{display:inline-flex;align-items:center;gap:16px;font-size:10.5px;letter-spacing:.36em;text-transform:uppercase;
+    color:var(--gold-lt);margin-bottom:34px;font-weight:400}
+  .eyebrow::before{content:'';width:46px;height:1px;background:var(--gold);opacity:.8}
+  .hero h1{font-size:clamp(2.9rem,5.6vw,5.1rem);margin-bottom:30px;letter-spacing:-.015em}
+  .hero h1 em{font-style:italic;color:var(--gold-lt);font-weight:300}
+  .hero p{font-size:clamp(1.02rem,1.35vw,1.18rem);color:var(--text);max-width:620px;font-weight:200;line-height:1.75}
+  .hero-cta{margin-top:46px;display:flex;gap:14px;flex-wrap:wrap}
+
+  .btn{display:inline-flex;align-items:center;gap:12px;padding:16px 34px;font-size:10.5px;font-weight:500;letter-spacing:.22em;
+    text-transform:uppercase;transition:.42s var(--ease);cursor:pointer;border:1px solid var(--gold-dim);
+    font-family:'Inter',sans-serif;color:var(--gold-lt);background:transparent;position:relative;overflow:hidden}
+  .btn span{position:relative;z-index:2}
+  .btn::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateY(101%);transition:transform .45s var(--ease);z-index:1}
+  .btn:hover{color:#07080a;border-color:var(--gold)}
+  .btn:hover::before{transform:translateY(0)}
+  .btn-solid{background:var(--gold);color:#07080a;border-color:var(--gold)}
+  .btn-solid::before{background:var(--bone)}
+  .btn-solid:hover{color:#07080a;border-color:var(--bone)}
+
+  /* ---------- Sections ---------- */
+  /* ---- NC Entertainment: scroll-scrubbed auditorium ---- */
+  .stage{position:relative;z-index:2;height:150vh;background:transparent}
+  /* dvh so the sticky box tracks the same height as the fixed WebGL canvas —
+     with svh the screen and the DOM copy drift apart as mobile chrome hides */
+  .stage-sticky{position:sticky;top:0;height:100svh;height:100dvh;overflow:hidden}
+  .screen-copy{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    padding:0 6vw;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden}
+  .screen-inner{max-width:1020px}
+  .screen-sub{opacity:var(--sub,0)}
+  .screen-copy .eyebrow{justify-content:center;margin-bottom:26px}
+  .screen-copy .eyebrow::after{content:'';width:46px;height:1px;background:var(--gold);opacity:.8}
+  .screen-copy h1{font-size:clamp(2.5rem,5vw,4.6rem);margin-bottom:28px}
+  .screen-copy p{font-size:1.06rem;color:var(--text);font-weight:200;max-width:640px;margin:0 auto}
+  .screen-copy .hero-cta{justify-content:center;margin-top:38px}
+
+  section.block{position:relative;z-index:2;padding:130px 0;background:var(--obsidian)}
+  .block.tone{background:var(--panel)}
+  .block.deep{background:var(--panel-2)}
+  .block.hairline-top{border-top:1px solid var(--hair-2)}
+  [id]{scroll-margin-top:110px}
+
+  .sec-head{max-width:760px;margin-bottom:76px}
+  .kicker{font-size:10px;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:26px;display:flex;align-items:center;gap:16px}
+  .kicker::before{content:'';width:40px;height:1px;background:var(--gold);opacity:.55}
+  .sec-head h2{font-size:clamp(2.2rem,4.3vw,3.7rem);margin-bottom:26px;letter-spacing:-.012em}
+  .sec-head p{font-size:1.03rem;color:var(--muted);font-weight:200;line-height:1.8}
+
+  .grid{display:grid;gap:1px;background:var(--hair-2)}
   .g3{grid-template-columns:repeat(3,1fr)}
   .g2{grid-template-columns:repeat(2,1fr)}
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:32px;transition:.25s}
-  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:#bcd4ee}
-  .card .ico{width:48px;height:48px;border-radius:11px;background:var(--sky);display:grid;place-items:center;margin-bottom:20px;color:var(--blue)}
-  .card h3{font-size:1.3rem;margin-bottom:11px;color:var(--navy)}
-  .card p{font-size:.97rem;color:var(--slate)}
 
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
-  .stat .num{font-family:'Fraunces',serif;font-size:2.7rem;font-weight:600;color:var(--navy);line-height:1}
-  .dark .stat .num{color:#fff}
-  .stat .lbl{font-size:.82rem;letter-spacing:.05em;color:var(--slate);margin-top:10px;text-transform:uppercase}
-  .dark .stat .lbl{color:#9fbbda}
+  /* ---------- Cards ---------- */
+  .card{background:var(--obsidian);padding:52px 44px;transition:background .5s var(--ease);position:relative}
+  .tone .card{background:var(--panel)}
+  .deep .card{background:var(--panel-2)}
+  .card::after{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:var(--gold);transform:scaleX(0);
+    transform-origin:left;transition:transform .6s var(--ease)}
+  .card:hover::after{transform:scaleX(1)}
+  .card:hover{background:var(--raise)}
+  .card .ico{width:44px;height:44px;display:grid;place-items:center;margin-bottom:34px;color:var(--gold);
+    border:1px solid var(--gold-dim);transition:.45s var(--ease)}
+  .card:hover .ico{background:rgba(201,162,75,.09);border-color:var(--gold)}
+  .card h3{font-size:1.72rem;margin-bottom:16px}
+  .card p{font-size:.94rem;color:var(--muted);font-weight:200;line-height:1.8}
 
-  .band{position:relative;min-height:440px;display:flex;align-items:flex-end;overflow:hidden;background:var(--navy)}
+  /* ---------- Stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr)}
+  .stat{padding:14px 34px;border-left:1px solid var(--hair-2)}
+  .stat:first-child{border-left:none;padding-left:0}
+  .stat .num{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,5.4vw,4.6rem);font-weight:300;color:var(--bone);line-height:1;letter-spacing:-.02em}
+  .stat .num i{font-style:normal;color:var(--gold)}
+  .stat .lbl{font-size:9.5px;letter-spacing:.3em;color:var(--muted);margin-top:20px;text-transform:uppercase;font-weight:400}
+
+  /* ---------- Editorial band ---------- */
+  .band{position:relative;z-index:2;min-height:560px;display:flex;align-items:flex-end;overflow:hidden;background:var(--panel-2)}
   .band-art{position:absolute;inset:0;z-index:0;width:100%;height:100%}
-  .band-inner{position:relative;z-index:2;color:#fff;padding:54px;max-width:640px}
-  .band-inner h3{font-size:1.9rem;color:#fff;margin-bottom:12px}
-  .band-inner p{color:#d4e3f4}
+  .band::after{content:'';position:absolute;inset:0;z-index:1;
+    background:linear-gradient(to top,rgba(7,8,10,.96) 6%,rgba(7,8,10,.35) 58%,rgba(7,8,10,.1))}
+  .band .wrap{width:100%;position:relative;z-index:2}
+  .band-inner{padding:0 0 84px;max-width:660px}
+  .band-inner h3{font-size:clamp(1.9rem,3.4vw,2.9rem);margin-bottom:18px}
+  .band-inner p{color:var(--text);font-weight:200}
 
-  .chips{display:flex;flex-wrap:wrap;gap:11px}
-  .chip{background:#fff;border:1px solid var(--line);border-radius:8px;padding:11px 17px;font-size:13.5px;font-weight:500;color:var(--ink);transition:.2s}
-  .chip:hover{border-color:var(--blue);color:var(--blue);background:var(--sky)}
-  .dark .chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#dce8f5}
-  .dark .chip:hover{background:rgba(255,255,255,.13);color:#fff}
+  /* ---------- Chips ---------- */
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hair-2);border:1px solid var(--hair-2)}
+  .chip{background:var(--obsidian);padding:26px 28px;font-size:.95rem;font-weight:300;color:var(--text);
+    transition:.45s var(--ease);display:flex;align-items:center;gap:16px}
+  .tone .chip{background:var(--panel)}
+  .chip::before{content:'';width:5px;height:5px;background:var(--gold-dim);border-radius:50%;flex-shrink:0;transition:.45s var(--ease)}
+  .chip:hover{background:var(--raise);color:var(--bone)}
+  .chip:hover::before{background:var(--gold);box-shadow:0 0 12px var(--gold)}
 
-  .split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-  .split .visual{border-radius:16px;overflow:hidden;min-height:360px;box-shadow:var(--shadow);position:relative;background:var(--navy)}
+  /* ---------- Split ---------- */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:88px;align-items:center}
+  .split .visual{overflow:hidden;min-height:440px;position:relative;background:#050608;border:1px solid var(--hair-2)}
   .split .visual svg{position:absolute;inset:0;width:100%;height:100%}
-  .split h3{font-size:1.7rem;color:var(--navy);margin-bottom:16px}
-  .dark .split h3{color:#fff}
-  .split ul{list-style:none;margin-top:18px;display:flex;flex-direction:column;gap:12px}
-  .split li{padding-left:28px;position:relative;color:var(--slate)}
-  .split li::before{content:'';position:absolute;left:0;top:9px;width:14px;height:2px;background:var(--blue)}
+  .split h3{font-size:clamp(1.8rem,3vw,2.6rem);margin-bottom:22px}
+  .split > div > p{color:var(--muted);font-weight:200}
+  .split ul{list-style:none;margin-top:30px;display:flex;flex-direction:column}
+  .split li{padding:20px 0 20px 34px;position:relative;color:var(--text);border-top:1px solid var(--hair-2);font-weight:200;font-size:.96rem}
+  .split li:last-child{border-bottom:1px solid var(--hair-2)}
+  .split li::before{content:'';position:absolute;left:0;top:29px;width:18px;height:1px;background:var(--gold)}
 
-  .origins{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:10px}
-  .origin{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;transition:.22s}
-  .origin:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:var(--shadow)}
-  .origin .flag{font-size:1.6rem;margin-bottom:10px;display:block}
-  .origin h4{font-size:1.02rem;color:var(--navy);margin-bottom:4px}
-  .origin p{font-size:.84rem;color:var(--slate)}
+  /* ---------- Origins ---------- */
+  .origins{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--hair-2);border:1px solid var(--hair-2)}
+  .origin{background:var(--obsidian);padding:38px 32px;transition:.45s var(--ease);position:relative}
+  .origin:hover{background:var(--raise)}
+  .origin .flag{font-size:1.5rem;margin-bottom:22px;display:block;filter:saturate(.85)}
+  .origin h4{font-size:1.24rem;margin-bottom:8px}
+  .origin p{font-size:.85rem;color:var(--muted);font-weight:200;line-height:1.7}
+  .origin::after{content:'';position:absolute;left:0;bottom:0;width:100%;height:1px;background:var(--gold);
+    transform:scaleX(0);transform-origin:left;transition:transform .55s var(--ease)}
+  .origin:hover::after{transform:scaleX(1)}
 
-  .offices{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
-  .office{border:1px solid var(--line);border-radius:14px;padding:26px;background:var(--mist)}
-  .office .city{font-family:'Fraunces',serif;font-size:1.4rem;color:var(--navy);margin-bottom:6px}
-  .office .role{font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:12px}
-  .office p{font-size:.9rem;color:var(--slate)}
+  /* ---------- Offices ---------- */
+  .offices{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--hair-2);border:1px solid var(--hair-2)}
+  .office{padding:44px 34px;background:var(--panel);transition:.45s var(--ease)}
+  .office:hover{background:var(--raise)}
+  .office .city{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--bone);margin-bottom:12px;font-weight:300}
+  .office .role{font-size:9.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:20px}
+  .office p{font-size:.88rem;color:var(--muted);font-weight:200;line-height:1.75}
 
+  /* ---------- Screens / formats ---------- */
   .screens{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-  .scr{border-radius:14px;padding:30px;color:#fff;position:relative;overflow:hidden;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end}
-  .scr h4{font-size:1.5rem;color:#fff;margin-bottom:8px}
-  .scr p{font-size:.92rem;color:rgba(255,255,255,.85)}
-  .scr .tagn{position:absolute;top:22px;right:24px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.7)}
-  .scr-ultra{background:linear-gradient(150deg,#0a2540,#1565c0)}
-  .scr-diamond{background:linear-gradient(150deg,#1a3a5c,#2a7fd4)}
-  .scr-gold{background:linear-gradient(150deg,#7a5a1e,#c9a24b)}
+  .scr{padding:44px 38px;color:var(--bone);position:relative;overflow:hidden;min-height:340px;
+    display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--hair-2);transition:.5s var(--ease)}
+  .scr:hover{transform:translateY(-6px);border-color:var(--gold-dim)}
+  .scr h4{font-size:2.1rem;margin-bottom:14px}
+  .scr p{font-size:.92rem;color:var(--text);font-weight:200;line-height:1.8;position:relative;z-index:2}
+  .scr .tagn{position:absolute;top:34px;left:38px;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);z-index:2}
+  .scr .bg{position:absolute;inset:0;z-index:0}
+  .scr > h4,.scr > p{position:relative;z-index:2}
+  .scr-ultra{background:linear-gradient(165deg,#0d141d,#060708)}
+  .scr-diamond{background:linear-gradient(165deg,#0c1118,#060708)}
+  .scr-gold{background:linear-gradient(165deg,#16110a,#060708)}
 
-  .venue{display:flex;gap:24px;align-items:flex-start;padding:30px;background:#fff;border:1px solid var(--line);border-radius:14px}
-  .venue .badge{flex-shrink:0;width:60px;height:60px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:'Fraunces',serif;font-weight:700;font-size:22px}
-  .venue h4{font-size:1.25rem;color:var(--navy);margin-bottom:5px}
-  .venue p{font-size:.95rem;color:var(--slate)}
-  .venue .meta{margin-top:12px;display:flex;gap:18px;flex-wrap:wrap}
-  .venue .meta span{font-size:.85rem;color:var(--ink);font-weight:600}
-  .venue .meta span b{color:var(--blue);font-family:'Fraunces',serif}
+  /* ---------- Venues ---------- */
+  .venue{display:flex;gap:36px;align-items:flex-start;padding:52px 46px;background:var(--obsidian);transition:.45s var(--ease)}
+  .tone .venue{background:var(--panel)}
+  .venue:hover{background:var(--raise)}
+  .venue .badge{flex-shrink:0;width:64px;height:64px;border:1px solid var(--gold-dim);color:var(--gold);
+    display:grid;place-items:center;font-family:'Cormorant Garamond',serif;font-weight:400;font-size:26px}
+  .venue h4{font-size:1.6rem;margin-bottom:12px}
+  .venue > div > p{font-size:.94rem;color:var(--muted);font-weight:200;line-height:1.8}
+  .venue .meta{margin-top:26px;display:flex;gap:30px;flex-wrap:wrap;padding-top:22px;border-top:1px solid var(--hair-2)}
+  .venue .meta span{font-size:.78rem;color:var(--muted);font-weight:300;letter-spacing:.06em;display:flex;align-items:baseline;gap:7px}
+  .venue .meta span b{color:var(--gold-lt);font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:400}
 
-  .prod{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;transition:.25s;display:flex;flex-direction:column}
-  .prod:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
-  .prod .top{padding:30px 30px 0;flex:1}
-  .prod .tag{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--blue);margin-bottom:14px}
-  .prod h3{font-size:1.45rem;color:var(--navy);margin-bottom:12px}
-  .prod p{font-size:.96rem;color:var(--slate);margin-bottom:22px}
-  .prod .foot{padding:18px 30px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:var(--mist)}
-  .prod .foot a{font-size:13.5px;font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:7px}
-  .dot{width:8px;height:8px;border-radius:50%;background:#34c759}
+  /* ---------- Products ---------- */
+  .prod{background:var(--obsidian);transition:.5s var(--ease);display:flex;flex-direction:column;position:relative}
+  .tone .prod{background:var(--panel)}
+  .prod:hover{background:var(--raise)}
+  .prod::after{content:'';position:absolute;left:0;top:0;height:1px;width:100%;background:var(--gold);
+    transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+  .prod:hover::after{transform:scaleX(1)}
+  .prod .top{padding:52px 42px 42px;flex:1}
+  .prod .tag{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;font-weight:500;color:var(--gold);margin-bottom:26px}
+  .prod h3{font-size:2rem;margin-bottom:18px}
+  .prod p{font-size:.93rem;color:var(--muted);font-weight:200;line-height:1.85}
+  .prod .foot{padding:24px 42px;border-top:1px solid var(--hair-2);display:flex;align-items:center;
+    justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .prod .foot a{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--gold-lt);
+    display:inline-flex;align-items:center;gap:9px;transition:.35s var(--ease)}
+  .prod .foot a:hover{color:var(--bone);gap:15px}
+  .status{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:10px;font-weight:400}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+  .dot.live{background:#5fd08a;box-shadow:0 0 10px rgba(95,208,138,.8)}
 
-  .dirs{display:flex;flex-direction:column;gap:26px}
-  .dir{display:grid;grid-template-columns:200px 1fr;gap:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:.25s}
-  .dir:hover{box-shadow:var(--shadow);border-color:#bcd4ee}
-  .dir .portrait{position:relative;background:var(--navy);min-height:240px}
+  /* ---------- Directors ---------- */
+  .dirs{display:flex;flex-direction:column;gap:1px;background:var(--hair-2);border-top:1px solid var(--hair-2);border-bottom:1px solid var(--hair-2)}
+  .dir{display:grid;grid-template-columns:260px 1fr;background:var(--obsidian);transition:.5s var(--ease)}
+  .dir:hover{background:var(--panel-2)}
+  .dir .portrait{position:relative;overflow:hidden;min-height:300px;border-right:1px solid var(--hair-2)}
   .dir .portrait svg{position:absolute;inset:0;width:100%;height:100%}
-  .dir .info{padding:32px 36px}
-  .dir .info .pos{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:9px}
-  .dir .info h3{font-size:1.5rem;color:var(--navy);margin-bottom:6px}
-  .dir .info .sub{font-size:.9rem;color:var(--slate);margin-bottom:16px;font-weight:500}
-  .dir .info p{font-size:.96rem;color:var(--ink);margin-bottom:12px}
-  .dir .info .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .dir .info .tags span{font-size:12px;background:var(--sky);color:var(--blue);padding:6px 12px;border-radius:20px;font-weight:600}
+  .dir .info{padding:56px 60px}
+  .dir .info .pos{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:18px}
+  .dir .info h3{font-size:2.4rem;margin-bottom:12px}
+  .dir .info .sub{font-size:.86rem;color:var(--steel);margin-bottom:28px;font-weight:300;letter-spacing:.02em;
+    padding-bottom:26px;border-bottom:1px solid var(--hair-2)}
+  .dir .info p{font-size:.94rem;color:var(--muted);margin-bottom:18px;font-weight:200;line-height:1.85}
+  .dir .info .tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
+  .dir .info .tags span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--hair);
+    color:var(--text);padding:9px 16px;font-weight:400;transition:.4s var(--ease)}
+  .dir .info .tags span:hover{border-color:var(--gold-dim);color:var(--gold-lt)}
 
-  .cta-band{background:linear-gradient(135deg,var(--deep),var(--blue));border-radius:20px;padding:64px;text-align:center;color:#fff;position:relative;overflow:hidden}
-  .cta-band h2{font-size:clamp(1.9rem,3.4vw,2.7rem);color:#fff;margin-bottom:16px}
-  .cta-band p{color:#cfe0f3;max-width:520px;margin:0 auto 30px;font-size:1.05rem}
+  /* ---------- CTA ---------- */
+  .cta-band{padding:110px 60px;text-align:center;position:relative;overflow:hidden;border:1px solid var(--hair-2);
+    background:linear-gradient(160deg,#0d1017,#07080a 70%)}
+  .cta-band::before{content:'';position:absolute;top:-45%;left:50%;width:900px;height:900px;transform:translateX(-50%);
+    background:radial-gradient(circle,rgba(201,162,75,.14),transparent 62%);pointer-events:none}
+  .cta-band > *{position:relative;z-index:2}
+  .cta-band h2{font-size:clamp(2.1rem,4vw,3.4rem);margin-bottom:22px}
+  .cta-band p{color:var(--muted);max-width:540px;margin:0 auto 42px;font-size:1.02rem;font-weight:200}
 
-  footer{background:var(--deep);color:#9fbbda;padding:64px 0 34px}
-  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:34px;margin-bottom:48px}
-  footer h5{font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#fff;margin-bottom:18px;font-weight:600}
-  footer ul{list-style:none;display:flex;flex-direction:column;gap:11px}
-  footer a{color:#9fbbda;font-size:14px;transition:.2s}
-  footer a:hover{color:#fff}
-  .foot-brand b{font-family:'Fraunces',serif;font-size:20px;color:#fff;display:block;margin-bottom:12px}
-  .foot-brand p{font-size:14px;max-width:280px}
-  .foot-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px}
-  .lead-tag{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:14px}
+  /* ---------- Footer ---------- */
+  footer{position:relative;z-index:2;background:#050608;color:var(--muted);padding:110px 0 40px;border-top:1px solid var(--hair-2)}
+  .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;gap:44px;margin-bottom:80px}
+  footer h5{font-family:'Inter',sans-serif;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:26px;font-weight:500}
+  footer ul{list-style:none;display:flex;flex-direction:column;gap:14px}
+  footer a{color:var(--muted);font-size:.88rem;font-weight:200;transition:.35s var(--ease)}
+  footer a:hover{color:var(--gold-lt)}
+  .foot-brand b{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--bone);display:block;margin-bottom:20px;font-weight:300;letter-spacing:.1em}
+  .foot-brand p{font-size:.88rem;max-width:320px;font-weight:200;line-height:1.85}
+  .foot-bottom{border-top:1px solid var(--hair-2);padding-top:34px;display:flex;justify-content:space-between;
+    flex-wrap:wrap;gap:14px;font-size:.76rem;letter-spacing:.1em;font-weight:200}
 
+  .lead-tag{font-size:9.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:22px}
+
+  /* ---------- Reveal ---------- */
+  .rv{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0ms)}
+  .rv.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){
+    .rv{opacity:1;transform:none;transition:none}
+    html{scroll-behavior:auto}
+    /* no dolly, so the stage needs no scroll runway */
+    .stage{height:100svh}
+    .screen-sub{opacity:1}
+  }
+
+  /* ---------- Responsive ---------- */
+  @media(max-width:1000px){
+    .split{grid-template-columns:1fr;gap:44px}
+    .chips{grid-template-columns:repeat(2,1fr)}
+    .origins,.offices{grid-template-columns:repeat(2,1fr)}
+    .foot-grid{grid-template-columns:1fr 1fr 1fr;gap:36px}
+  }
   @media(max-width:880px){
-    .tabs{display:none}
-    .tabs.open{display:flex;position:absolute;top:74px;left:0;right:0;flex-direction:column;background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;gap:4px;box-shadow:var(--shadow)}
-    .tabs.open .tab{text-align:left;width:100%}
-    .menu-btn{display:flex}
+    .wrap{padding:0 22px}
+    .nav{height:74px}
+    /* backdrop-filter creates a containing block for fixed children, which would
+       trap the full-screen menu overlay inside the header box — use a solid fill instead */
+    header.solid{backdrop-filter:none;background:rgba(7,8,10,.97)}
+    .brand-text span{display:none}
+    .brand-text b{font-size:19px;letter-spacing:.13em}
+    .mark{width:38px;height:38px;font-size:16px}
+    .tabs{position:fixed;inset:0;background:rgba(7,8,10,.97);backdrop-filter:blur(20px);flex-direction:column;
+      justify-content:center;gap:10px;transform:translateY(-100%);transition:transform .6s var(--ease);z-index:210;display:flex}
+    .tabs.open{transform:translateY(0)}
+    .tab{font-size:15px;letter-spacing:.24em;padding:18px 24px}
+    .tab::after{display:none}
+    .menu-btn{display:flex;position:relative;z-index:220}
+    .menu-btn.x span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+    .menu-btn.x span:nth-child(2){opacity:0}
+    .menu-btn.x span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+    section.block{padding:84px 0}
+    .sec-head{margin-bottom:48px}
     .g3,.g2,.screens{grid-template-columns:1fr}
-    .stats,.origins,.offices{grid-template-columns:repeat(2,1fr)!important}
-    .split{grid-template-columns:1fr;gap:32px}
-    .foot-grid{grid-template-columns:1fr 1fr}
-    .cta-band{padding:42px 26px}
-    .hero-inner{padding:64px 0}
-    .band-inner{padding:34px}
+    .stats{grid-template-columns:repeat(2,1fr);gap:1px;background:var(--hair-2);border:1px solid var(--hair-2)}
+    .stat{border-left:none;background:var(--obsidian);padding:32px 24px}
+    .stat:first-child{padding-left:24px}
+    .tone .stat{background:var(--panel)}
+    .card,.prod .top{padding:38px 28px}
+    .prod .foot{padding:20px 28px}
+    .venue{flex-direction:column;gap:24px;padding:38px 28px}
     .dir{grid-template-columns:1fr}
-    .dir .portrait{min-height:200px}
+    .dir .portrait{min-height:180px;border-right:none;border-bottom:1px solid var(--hair-2)}
+    .dir .info{padding:38px 28px}
+    .cta-band{padding:64px 26px}
+    .hero{padding:120px 0 80px;min-height:92svh}
+    /* phones: no auditorium at all — this becomes a plain hero like the other
+       tabs. The stage unwinds to normal flow and the copy sheds the 3D coupling
+       (transform and --sub are set inline by the scene, hence the !important). */
+    .stage{height:auto}
+    .stage-sticky{position:static;height:auto;overflow:visible}
+    .screen-copy{position:static;display:flex;flex-direction:column;justify-content:center;
+      align-items:flex-start;text-align:left;transform:none!important;
+      padding:120px 22px 80px;min-height:92svh}
+    .screen-inner{max-width:none;width:100%}
+    .screen-sub{opacity:1!important}
+    .screen-copy .eyebrow{justify-content:flex-start}
+    .screen-copy .eyebrow::after{display:none}
+    .screen-copy h1{font-size:clamp(2.9rem,8.6vw,3.6rem)}
+    .screen-copy p{max-width:none;margin:0}
+    .screen-copy .hero-cta{justify-content:flex-start;margin-top:34px}
+    .hero::before{background:linear-gradient(to bottom,rgba(7,8,10,.96) 0%,rgba(7,8,10,.93) 68%,rgba(7,8,10,.55) 86%,rgba(7,8,10,.25) 100%)}
+    .hero::after{height:120px}
+    .band-inner{padding:0 0 54px}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .chips,.origins,.offices{grid-template-columns:1fr}
+    .btn{padding:15px 26px}
   }
 </style>
 </head>
 <body>
 
-<header>
+<div id="boot"><div class="bm">YS</div></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header id="hdr">
   <div class="wrap nav">
     <div class="brand" onclick="showTab('trading')">
       <div class="mark">YS</div>
       <div class="brand-text"><b>YS Group</b><span>Trading · Entertainment · Tech</span></div>
     </div>
     <nav class="tabs" id="tabs">
-      <button class="tab active" data-tab="trading" onclick="showTab('trading')">YSG Trading</button>
+      <button class="tab active" data-tab="trading" onclick="showTab('trading')">YS Global</button>
       <button class="tab" data-tab="entertainment" onclick="showTab('entertainment')">NC Entertainment</button>
       <button class="tab" data-tab="technologies" onclick="showTab('technologies')">YS Technologies</button>
       <button class="tab" data-tab="governance" onclick="showTab('governance')">Governance</button>
     </nav>
-    <button class="menu-btn" onclick="document.getElementById('tabs').classList.toggle('open')">
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">
       <span></span><span></span><span></span>
     </button>
   </div>
 </header>
 
-<!-- ============ TAB 1: YSG TRADING ============ -->
+<!-- ============ TAB 1: YS GLOBAL ============ -->
 <div class="panel active" id="trading">
 
   <section class="hero">
-    <svg class="hero-art" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Container ship at sea">
-      <defs>
-        <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a2540"/><stop offset="0.55" stop-color="#123a63"/><stop offset="1" stop-color="#1f5b9a"/></linearGradient>
-        <linearGradient id="sea1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5b9a"/><stop offset="1" stop-color="#0a2540"/></linearGradient>
-        <linearGradient id="ovl1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#06182b" stop-opacity="0.95"/><stop offset="0.6" stop-color="#0a2540" stop-opacity="0.55"/><stop offset="1" stop-color="#1565c0" stop-opacity="0.25"/></linearGradient>
-      </defs>
-      <rect width="1440" height="800" fill="url(#sky1)"/>
-      <circle cx="1120" cy="180" r="60" fill="#bcd4ee" opacity="0.18"/>
-      <rect y="470" width="1440" height="330" fill="url(#sea1)"/>
-      <g opacity="0.25" stroke="#bcd4ee" stroke-width="2" fill="none">
-        <path d="M0 560 Q120 545 240 560 T480 560 T720 560 T960 560 T1200 560 T1440 560"/>
-        <path d="M0 620 Q120 605 240 620 T480 620 T720 620 T960 620 T1200 620 T1440 620"/>
-        <path d="M0 690 Q120 675 240 690 T480 690 T720 690 T960 690 T1200 690 T1440 690"/>
-      </g>
-      <g>
-        <path d="M360 470 L1180 470 L1110 540 L430 540 Z" fill="#0d2b49"/>
-        <rect x="360" y="455" width="820" height="20" fill="#15406b"/>
-        <g>
-          <rect x="430" y="365" width="90" height="90" fill="#c0392b"/><rect x="525" y="365" width="90" height="90" fill="#2980b9"/>
-          <rect x="620" y="365" width="90" height="90" fill="#d4a017"/><rect x="715" y="365" width="90" height="90" fill="#16887a"/>
-          <rect x="810" y="365" width="90" height="90" fill="#c0392b"/><rect x="905" y="365" width="90" height="90" fill="#2980b9"/>
-          <rect x="1000" y="365" width="90" height="90" fill="#16887a"/>
-          <rect x="478" y="285" width="90" height="80" fill="#2980b9"/><rect x="573" y="285" width="90" height="80" fill="#d4a017"/>
-          <rect x="668" y="285" width="90" height="80" fill="#c0392b"/><rect x="763" y="285" width="90" height="80" fill="#16887a"/>
-          <rect x="858" y="285" width="90" height="80" fill="#d4a017"/><rect x="953" y="285" width="90" height="80" fill="#c0392b"/>
-          <rect x="573" y="215" width="90" height="70" fill="#16887a"/><rect x="668" y="215" width="90" height="70" fill="#2980b9"/>
-          <rect x="763" y="215" width="90" height="70" fill="#c0392b"/>
-        </g>
-        <rect x="1075" y="300" width="70" height="155" fill="#1b2f44"/>
-        <rect x="1085" y="320" width="50" height="40" fill="#3d6da3"/>
-        <rect x="1095" y="270" width="14" height="35" fill="#1b2f44"/>
-      </g>
-      <g opacity="0.18"><rect x="430" y="540" width="660" height="60" fill="#bcd4ee"/></g>
-      <rect width="1440" height="800" fill="url(#ovl1)"/>
-    </svg>
     <div class="wrap hero-inner">
-      <span class="eyebrow">Cotton Indenting &amp; Fibre Trade</span>
-      <h1>Connecting global cotton<br>to Pakistan's <em>finest mills</em></h1>
-      <p>YSG Trading is a cotton indenting house representing the world's leading merchants and origins — delivering reliable supply to Pakistan's most respected spinning and textile groups.</p>
-      <div class="hero-cta">
-        <a class="btn btn-light" href="#principals">Our Principals</a>
-        <a class="btn btn-ghost" href="#clients">Our Clients</a>
+      <span class="eyebrow rv">Cotton Indenting &amp; Fibre Trade</span>
+      <h1 class="rv" style="--d:90ms">Connecting global cotton<br>to Pakistan's <em>finest mills</em></h1>
+      <p class="rv" style="--d:180ms">YS Global is a cotton indenting house representing the world's leading merchants and origins — delivering reliable supply to Pakistan's most respected spinning and textile groups.</p>
+      <div class="hero-cta rv" style="--d:270ms">
+        <a class="btn" href="#principals"><span>Our Principals</span></a>
+        <a class="btn" href="#origins"><span>Cotton Origins</span></a>
       </div>
     </div>
   </section>
 
   <section class="block">
     <div class="wrap">
-      <div class="stats">
-        <div class="stat"><div class="num">15+</div><div class="lbl">Global Principals</div></div>
-        <div class="stat"><div class="num">17</div><div class="lbl">Mill Partners</div></div>
-        <div class="stat"><div class="num">8</div><div class="lbl">Cotton Origins</div></div>
-        <div class="stat"><div class="num">4</div><div class="lbl">Global Offices</div></div>
+      <div class="stats rv">
+        <div class="stat"><div class="num" data-count="15" data-suffix="+">15+</div><div class="lbl">Global Principals</div></div>
+        <div class="stat"><div class="num" data-count="17">17</div><div class="lbl">Mill Partners</div></div>
+        <div class="stat"><div class="num" data-count="7">7</div><div class="lbl">Cotton Origins</div></div>
+        <div class="stat"><div class="num" data-count="4">4</div><div class="lbl">Global Offices</div></div>
       </div>
     </div>
   </section>
 
-  <section class="block alt">
+  <section class="block tone hairline-top">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head rv">
         <div class="kicker">What We Do</div>
         <h2>An indenting partner built on trust and timing</h2>
         <p>We bridge the world's largest cotton merchants and origins with Pakistan's vertically integrated mills — securing the right fibre, at the right grade, at the optimal price point.</p>
       </div>
       <div class="grid g3">
-        <div class="card">
-          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 13h20M5 13l-2 5h18l-2-5M12 3v10M8 6l4-3 4 3"/></svg></div>
+        <div class="card rv">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 13h20M5 13l-2 5h18l-2-5M12 3v10M8 6l4-3 4 3"/></svg></div>
           <h3>Cotton Indenting</h3>
           <p>Representing premier international merchants, we structure and place orders across every major growing origin worldwide.</p>
         </div>
-        <div class="card">
-          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 3v18h18M7 14l3-4 3 3 5-6"/></svg></div>
+        <div class="card rv" style="--d:120ms">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 3v18h18M7 14l3-4 3 3 5-6"/></svg></div>
           <h3>Price &amp; Market Intelligence</h3>
           <p>Live read on ICE futures, basis movements and shipping windows so mills lock supply at the most advantageous price points.</p>
         </div>
-        <div class="card">
-          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></div>
+        <div class="card rv" style="--d:240ms">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></div>
           <h3>Logistics &amp; Settlement</h3>
           <p>End-to-end coordination of contracts, documentation, shipment tracking and settlement — from port of origin to mill gate.</p>
         </div>
@@ -298,74 +462,72 @@
     </div>
   </section>
 
-  <section class="block">
+  <section class="block" id="origins">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head rv">
         <div class="kicker">Cotton Origins</div>
-        <h2>Eight growing origins, one trusted desk</h2>
+        <h2>Seven growing origins, one trusted desk</h2>
         <p>Through our principals we source across the world's premier cotton-producing regions, matching every count and grade to the right mill.</p>
       </div>
-      <div class="origins">
+      <div class="origins rv">
         <div class="origin"><span class="flag">🇺🇸</span><h4>United States</h4><p>Upland, Pima &amp; Memphis growths</p></div>
         <div class="origin"><span class="flag">🇪🇬</span><h4>Egypt</h4><p>Extra-long staple Giza cotton</p></div>
         <div class="origin"><span class="flag">🇦🇺</span><h4>Australia</h4><p>High-grade, contamination-free</p></div>
         <div class="origin"><span class="flag">🇧🇷</span><h4>Brazil</h4><p>Consistent mid-staple growths</p></div>
         <div class="origin"><span class="flag">🌍</span><h4>West &amp; Central Africa</h4><p>Franc-zone hand-picked cotton</p></div>
         <div class="origin"><span class="flag">🇺🇿</span><h4>Central Asia (CIS)</h4><p>Uzbek &amp; regional fibre</p></div>
-        <div class="origin"><span class="flag">🇮🇳</span><h4>India</h4><p>Shankar-6 &amp; contract growths</p></div>
         <div class="origin"><span class="flag">🇵🇰</span><h4>Pakistan</h4><p>Domestic Punjab &amp; Sindh lint</p></div>
       </div>
     </div>
   </section>
 
   <section class="band">
-    <svg class="band-art" viewBox="0 0 1440 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cotton bales arriving at a textile mill">
+    <svg class="band-art" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cotton bales arriving at a textile mill">
       <defs>
-        <linearGradient id="millbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13335a"/><stop offset="1" stop-color="#081d33"/></linearGradient>
-        <linearGradient id="millovl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#06182b" stop-opacity="0.9"/><stop offset="0.7" stop-color="#0a2540" stop-opacity="0.2"/></linearGradient>
+        <linearGradient id="bandbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101720"/><stop offset="1" stop-color="#06070a"/></linearGradient>
+        <linearGradient id="fibre" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#c9a24b" stop-opacity="0"/><stop offset="0.45" stop-color="#c9a24b" stop-opacity="0.55"/><stop offset="1" stop-color="#c9a24b" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="bandglow" cx="72%" cy="34%" r="52%"><stop offset="0" stop-color="#c9a24b" stop-opacity="0.20"/><stop offset="1" stop-color="#c9a24b" stop-opacity="0"/></radialGradient>
       </defs>
-      <rect width="1440" height="500" fill="url(#millbg)"/>
-      <rect x="0" y="120" width="1440" height="260" fill="#0f2a47"/>
-      <g fill="#15406b">
-        <path d="M0 120 L120 70 L120 120 Z"/><path d="M120 120 L240 70 L240 120 Z"/><path d="M240 120 L360 70 L360 120 Z"/><path d="M360 120 L480 70 L480 120 Z"/>
-        <path d="M480 120 L600 70 L600 120 Z"/><path d="M600 120 L720 70 L720 120 Z"/><path d="M720 120 L840 70 L840 120 Z"/><path d="M840 120 L960 70 L960 120 Z"/>
-        <path d="M960 120 L1080 70 L1080 120 Z"/><path d="M1080 120 L1200 70 L1200 120 Z"/><path d="M1200 120 L1320 70 L1320 120 Z"/><path d="M1320 120 L1440 70 L1440 120 Z"/>
+      <rect width="1440" height="560" fill="url(#bandbg)"/>
+      <rect width="1440" height="560" fill="url(#bandglow)"/>
+      <g stroke="url(#fibre)" fill="none" stroke-width="1">
+        <path d="M-40 200 C 300 130, 620 260, 980 180 S 1420 120, 1500 190"/>
+        <path d="M-40 240 C 320 170, 640 300, 1000 220 S 1420 160, 1500 230"/>
+        <path d="M-40 285 C 300 215, 660 345, 1010 262 S 1420 205, 1500 272"/>
+        <path d="M-40 330 C 340 262, 620 390, 990 306 S 1420 250, 1500 318"/>
+        <path d="M-40 378 C 300 308, 660 436, 1020 352 S 1420 296, 1500 364"/>
       </g>
-      <rect x="980" y="180" width="320" height="200" fill="#0a2540"/>
-      <rect x="1000" y="200" width="280" height="180" fill="#1b4a78" opacity="0.5"/>
-      <g>
-        <rect x="120" y="250" width="300" height="110" fill="#22517f"/>
-        <rect x="420" y="280" width="90" height="80" fill="#15406b"/>
-        <circle cx="190" cy="370" r="26" fill="#06182b"/><circle cx="190" cy="370" r="11" fill="#3d6da3"/>
-        <circle cx="350" cy="370" r="26" fill="#06182b"/><circle cx="350" cy="370" r="11" fill="#3d6da3"/>
-        <circle cx="470" cy="370" r="26" fill="#06182b"/><circle cx="470" cy="370" r="11" fill="#3d6da3"/>
+      <g stroke="#c9a24b" fill="none" stroke-width="1" opacity="0.28">
+        <circle cx="1080" cy="250" r="150"/><circle cx="1080" cy="250" r="228"/>
       </g>
-      <g>
-        <rect x="560" y="300" width="80" height="60" rx="6" fill="#eef3f8"/><rect x="650" y="300" width="80" height="60" rx="6" fill="#dde7f1"/>
-        <rect x="740" y="300" width="80" height="60" rx="6" fill="#eef3f8"/><rect x="605" y="238" width="80" height="60" rx="6" fill="#dde7f1"/>
-        <rect x="695" y="238" width="80" height="60" rx="6" fill="#eef3f8"/>
-        <g stroke="#9fb3c8" stroke-width="2" opacity="0.6">
-          <line x1="586" y1="300" x2="586" y2="360"/><line x1="614" y1="300" x2="614" y2="360"/><line x1="676" y1="300" x2="676" y2="360"/>
-          <line x1="704" y1="300" x2="704" y2="360"/><line x1="766" y1="300" x2="766" y2="360"/><line x1="794" y1="300" x2="794" y2="360"/>
-        </g>
+      <g stroke="rgba(255,255,255,.10)" stroke-width="1">
+        <line x1="0" y1="452" x2="1440" y2="452"/><line x1="0" y1="500" x2="1440" y2="500"/>
       </g>
-      <rect width="1440" height="500" fill="url(#millovl)"/>
+      <g fill="none" stroke="rgba(243,240,233,.22)" stroke-width="1">
+        <rect x="180" y="382" width="118" height="70"/><rect x="318" y="382" width="118" height="70"/>
+        <rect x="456" y="382" width="118" height="70"/><rect x="249" y="304" width="118" height="70"/>
+        <rect x="387" y="304" width="118" height="70"/>
+      </g>
     </svg>
-    <div class="band-inner">
-      <div class="lead-tag" style="color:#9ec6f0">From Sea to Spindle</div>
-      <h3>Cotton arriving at the mill floor</h3>
-      <p>Every contract we place ends the same way — quality fibre delivered into the receiving bays of Pakistan's leading spinning units, ready to become world-class yarn.</p>
+    <div class="wrap">
+      <div class="band-inner">
+        <div class="lead-tag rv">From Sea to Spindle</div>
+        <h3 class="rv" style="--d:90ms">Cotton arriving at the mill floor</h3>
+        <p class="rv" style="--d:170ms">Every contract we place ends the same way — quality fibre delivered into the receiving bays of Pakistan's leading spinning units, ready to become world-class yarn.</p>
+      </div>
     </div>
   </section>
 
-  <section class="block" id="principals">
+  <section class="block tone" id="principals">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head rv">
         <div class="kicker">Our Principals</div>
         <h2>We represent the world's leading cotton merchants</h2>
-        <p>YSG Trading acts on behalf of an exceptional roster of international merchants and producers, giving our mill partners access to every major growing origin.</p>
+        <p>YS Global acts on behalf of an exceptional roster of international merchants and producers, giving our mill partners access to every major growing origin.</p>
       </div>
-      <div class="chips">
+      <div class="chips rv">
         <div class="chip">Olam International</div><div class="chip">ECOM Agroindustrial</div><div class="chip">Paul Reinhart AG</div>
         <div class="chip">J.G. Boswell Company</div><div class="chip">Toyoshima &amp; Co.</div><div class="chip">Omni Cotton</div>
         <div class="chip">Australian Food &amp; Fibre</div><div class="chip">Cargill Cotton</div><div class="chip">Bunge</div>
@@ -375,30 +537,12 @@
     </div>
   </section>
 
-  <section class="block dark" id="clients">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="kicker">Our Clients</div>
-        <h2>Trusted by Pakistan's premier textile groups</h2>
-        <p>We are proud to supply the spinning and weaving leaders that anchor Pakistan's textile economy — relationships built on consistency, grade integrity and service.</p>
-      </div>
-      <div class="chips">
-        <div class="chip">Suraj Cotton Mills Limited</div><div class="chip">Nishat Chunian Limited</div><div class="chip">Nishat Mills Limited</div>
-        <div class="chip">Akram Cotton Mills Limited</div><div class="chip">Din Textile Mills Limited</div><div class="chip">Kamal Limited</div>
-        <div class="chip">Fazal Cloth Mills Limited</div><div class="chip">Bhanero Textile Mills Limited</div><div class="chip">Sapphire Fibres Limited</div>
-        <div class="chip">Sapphire Textile Mills Limited</div><div class="chip">Diamond Fabrics Limited</div><div class="chip">Shams Textile Mills Limited</div>
-        <div class="chip">Indus Group</div><div class="chip">Naveena Exports Limited</div><div class="chip">J.K. Spinning Mills Limited</div>
-        <div class="chip">Mahmood Textile Mills Limited</div><div class="chip">Riaz Textile Mills (Pvt.) Limited</div>
-      </div>
-    </div>
-  </section>
-
   <section class="block">
     <div class="wrap">
-      <div class="cta-band">
+      <div class="cta-band rv">
         <h2>Source cotton with confidence</h2>
         <p>Whether you are a mill seeking reliable supply or a merchant seeking representation in Pakistan, our desk is open.</p>
-        <a class="btn btn-light" href="#contact">Contact the Trading Desk</a>
+        <a class="btn btn-solid" href="#contact"><span>Contact the Trading Desk</span></a>
       </div>
     </div>
   </section>
@@ -407,60 +551,44 @@
 <!-- ============ TAB 2: NC ENTERTAINMENT ============ -->
 <div class="panel" id="entertainment">
 
-  <section class="hero">
-    <svg class="hero-art" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cinema auditorium with screen">
-      <defs>
-        <radialGradient id="screenglow" cx="50%" cy="38%" r="60%"><stop offset="0" stop-color="#3d8de0"/><stop offset="0.5" stop-color="#1565c0"/><stop offset="1" stop-color="#0a2540"/></radialGradient>
-        <linearGradient id="cinovl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#06182b" stop-opacity="0.95"/><stop offset="0.55" stop-color="#0a2540" stop-opacity="0.5"/><stop offset="1" stop-color="#1565c0" stop-opacity="0.15"/></linearGradient>
-      </defs>
-      <rect width="1440" height="800" fill="#06182b"/>
-      <rect x="300" y="110" width="840" height="360" rx="8" fill="url(#screenglow)"/>
-      <rect x="300" y="110" width="840" height="360" rx="8" fill="none" stroke="#2a7fd4" stroke-width="3" opacity="0.6"/>
-      <path d="M720 760 L300 470 L1140 470 Z" fill="#1565c0" opacity="0.10"/>
-      <g fill="#0d2b49">
-        <rect x="330" y="560" width="60" height="60" rx="8"/><rect x="400" y="560" width="60" height="60" rx="8"/><rect x="470" y="560" width="60" height="60" rx="8"/>
-        <rect x="540" y="560" width="60" height="60" rx="8"/><rect x="610" y="560" width="60" height="60" rx="8"/><rect x="680" y="560" width="60" height="60" rx="8"/>
-        <rect x="750" y="560" width="60" height="60" rx="8"/><rect x="820" y="560" width="60" height="60" rx="8"/><rect x="890" y="560" width="60" height="60" rx="8"/>
-        <rect x="960" y="560" width="60" height="60" rx="8"/><rect x="1030" y="560" width="60" height="60" rx="8"/>
-      </g>
-      <g fill="#c9a24b">
-        <rect x="345" y="650" width="78" height="68" rx="10"/><rect x="433" y="650" width="78" height="68" rx="10"/><rect x="521" y="650" width="78" height="68" rx="10"/>
-        <rect x="609" y="650" width="78" height="68" rx="10"/><rect x="697" y="650" width="78" height="68" rx="10"/><rect x="785" y="650" width="78" height="68" rx="10"/>
-        <rect x="873" y="650" width="78" height="68" rx="10"/><rect x="961" y="650" width="78" height="68" rx="10"/>
-      </g>
-      <rect width="1440" height="800" fill="url(#cinovl)"/>
-    </svg>
-    <div class="wrap hero-inner">
-      <span class="eyebrow">NC Entertainment · Universal Cinemas</span>
-      <h1>Where Pakistan comes<br>to <em>watch in wonder</em></h1>
-      <p>Universal Cinemas brings world-class projection, sound and comfort to Pakistan — home to the country's brightest Christie laser screens and Dolby Atmos surround sound.</p>
-      <div class="hero-cta">
-        <a class="btn btn-light" href="https://www.universalcinemas.com" target="_blank" rel="noopener">Visit universalcinemas.com →</a>
-        <a class="btn btn-ghost" href="#venues">Our Multiplexes</a>
+  <section class="stage" id="cinemaStage">
+    <div class="stage-sticky">
+      <div class="screen-copy" id="screenCopy">
+        <div class="screen-inner">
+          <div class="screen-sub"><span class="eyebrow">NC Entertainment · Universal Cinemas</span></div>
+          <h1>Where Pakistan comes<br>to <em>watch in wonder</em></h1>
+          <div class="screen-sub">
+            <p>Universal Cinemas brings world-class projection, sound and comfort to Pakistan — home to the country's brightest Christie laser screens and Dolby Atmos surround sound.</p>
+            <div class="hero-cta">
+              <a class="btn" href="https://www.universalcinemas.com" target="_blank" rel="noopener"><span>Visit universalcinemas.com →</span></a>
+              <a class="btn" href="#venues"><span>Our Multiplexes</span></a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="block">
     <div class="wrap">
-      <div class="stats">
-        <div class="stat"><div class="num">2</div><div class="lbl">Multiplexes</div></div>
-        <div class="stat"><div class="num">11</div><div class="lbl">Screens · Lahore</div></div>
-        <div class="stat"><div class="num">1,821</div><div class="lbl">Seats · Lahore</div></div>
-        <div class="stat"><div class="num">800</div><div class="lbl">Seats · Multan</div></div>
+      <div class="stats rv">
+        <div class="stat"><div class="num" data-count="2">2</div><div class="lbl">Multiplexes</div></div>
+        <div class="stat"><div class="num" data-count="11">11</div><div class="lbl">Screens · Lahore</div></div>
+        <div class="stat"><div class="num" data-count="1821">1,821</div><div class="lbl">Seats · Lahore</div></div>
+        <div class="stat"><div class="num" data-count="800">800</div><div class="lbl">Seats · Multan</div></div>
       </div>
     </div>
   </section>
 
-  <section class="block alt" id="venues">
+  <section class="block tone hairline-top" id="venues">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head rv">
         <div class="kicker">Our Venues</div>
         <h2>Two destinations, one standard of excellence</h2>
         <p>Operating under the Universal Cinemas brand, NC Entertainment runs flagship multiplexes designed around premium experience and operational precision.</p>
       </div>
       <div class="grid g2">
-        <div class="venue">
+        <div class="venue rv">
           <div class="badge">L</div>
           <div>
             <h4>Universal Cinemas — Lahore</h4>
@@ -468,7 +596,7 @@
             <div class="meta"><span><b>11</b> Screens</span><span><b>1,821</b> Seats</span><span><b>2</b> UltraMax</span><span><b>2</b> Diamond</span><span><b>2</b> Gold</span></div>
           </div>
         </div>
-        <div class="venue">
+        <div class="venue rv" style="--d:120ms">
           <div class="badge">M</div>
           <div>
             <h4>Universal Cinemas — Multan</h4>
@@ -482,41 +610,72 @@
 
   <section class="block">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head rv">
         <div class="kicker">Premium Formats</div>
         <h2>Screens engineered for the perfect picture</h2>
         <p>From our signature UltraMax to Diamond and Gold class, every auditorium is built around image, sound and comfort.</p>
       </div>
       <div class="screens">
-        <div class="scr scr-ultra"><span class="tagn">Signature</span><h4>UltraMax</h4><p>Extraordinarily bright Christie laser projection paired with Dolby Atmos surround sound — one of a kind in Pakistan. Recliner seating in the optimal viewing row.</p></div>
-        <div class="scr scr-diamond"><span class="tagn">Premium</span><h4>Diamond</h4><p>Two Diamond-class auditoriums delivering crisp imagery and immersive audio in an elevated, intimate setting.</p></div>
-        <div class="scr scr-gold"><span class="tagn">Premium</span><h4>Gold</h4><p>Two Gold-class screens offering refined comfort and premium presentation for the discerning audience.</p></div>
+        <div class="scr scr-ultra rv">
+          <svg class="bg" viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs><radialGradient id="u1" cx="50%" cy="26%" r="62%"><stop offset="0" stop-color="#8fc4ff" stop-opacity=".34"/><stop offset="1" stop-color="#8fc4ff" stop-opacity="0"/></radialGradient></defs>
+            <rect width="400" height="340" fill="url(#u1)"/>
+            <g stroke="rgba(201,162,75,.35)" fill="none" stroke-width="1"><path d="M200 340 L60 120 L340 120 Z"/><rect x="60" y="60" width="280" height="60"/></g>
+          </svg>
+          <span class="tagn">Signature</span><h4>UltraMax</h4><p>Extraordinarily bright Christie CP4450 laser projection paired with Dolby Atmos surround sound — one of a kind in Pakistan. Recliner seating in the optimal viewing row.</p>
+        </div>
+        <div class="scr scr-diamond rv" style="--d:120ms">
+          <svg class="bg" viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs><radialGradient id="d1" cx="50%" cy="28%" r="58%"><stop offset="0" stop-color="#bfe0ff" stop-opacity=".22"/><stop offset="1" stop-color="#bfe0ff" stop-opacity="0"/></radialGradient></defs>
+            <rect width="400" height="340" fill="url(#d1)"/>
+            <g stroke="rgba(255,255,255,.18)" fill="none" stroke-width="1"><path d="M200 46 L286 128 L200 210 L114 128 Z"/><path d="M200 76 L258 128 L200 180 L142 128 Z"/></g>
+          </svg>
+          <span class="tagn">Premium</span><h4>Diamond</h4><p>Two Diamond-class auditoriums delivering crisp imagery and immersive audio in an elevated, intimate setting.</p>
+        </div>
+        <div class="scr scr-gold rv" style="--d:240ms">
+          <svg class="bg" viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs><radialGradient id="g1" cx="50%" cy="28%" r="58%"><stop offset="0" stop-color="#e0c489" stop-opacity=".26"/><stop offset="1" stop-color="#e0c489" stop-opacity="0"/></radialGradient></defs>
+            <rect width="400" height="340" fill="url(#g1)"/>
+            <g stroke="rgba(201,162,75,.34)" fill="none" stroke-width="1"><circle cx="200" cy="128" r="82"/><circle cx="200" cy="128" r="52"/></g>
+          </svg>
+          <span class="tagn">Premium</span><h4>Gold</h4><p>Two Gold-class screens offering refined comfort and premium presentation for the discerning audience.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="block alt">
+  <section class="block tone">
     <div class="wrap">
       <div class="split">
-        <div>
+        <div class="rv">
           <div class="lead-tag">The UltraMax Difference</div>
           <h3>Pakistan's brightest laser, its most enveloping sound</h3>
-          <p style="color:var(--slate)">The UltraMax is the centerpiece of Universal Cinemas. Built for spectacle, it sets a benchmark in the Pakistani market.</p>
+          <p>The UltraMax is the centerpiece of Universal Cinemas. Built for spectacle, it sets a benchmark in the Pakistani market.</p>
           <ul>
-            <li>Extremely bright Christie laser projection for vivid, true-to-life imagery</li>
+            <li>Extremely bright Christie CP4450 laser projection for vivid, true-to-life imagery</li>
             <li>Dolby Atmos surround sound — object-based audio that moves around you, one of a kind in Pakistan</li>
             <li>Premium recliners positioned in the most optimal row of the auditorium</li>
             <li>Engineered sightlines and acoustics for a reference-grade experience</li>
           </ul>
         </div>
-        <div class="visual">
-          <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UltraMax laser projection and recliner row">
-            <defs><radialGradient id="laser" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#5aa6ee"/><stop offset="0.55" stop-color="#1565c0"/><stop offset="1" stop-color="#0a2540"/></radialGradient></defs>
-            <rect width="600" height="400" fill="#06182b"/>
-            <rect x="60" y="40" width="480" height="210" rx="6" fill="url(#laser)"/>
-            <rect x="60" y="40" width="480" height="210" rx="6" fill="none" stroke="#2a7fd4" stroke-width="2" opacity="0.7"/>
-            <path d="M300 400 L60 250 L540 250 Z" fill="#2a7fd4" opacity="0.10"/>
-            <g fill="#c9a24b"><rect x="90" y="300" width="64" height="56" rx="9"/><rect x="166" y="300" width="64" height="56" rx="9"/><rect x="242" y="300" width="64" height="56" rx="9"/><rect x="318" y="300" width="64" height="56" rx="9"/><rect x="394" y="300" width="64" height="56" rx="9"/><rect x="470" y="300" width="40" height="56" rx="9"/></g>
+        <div class="visual rv" style="--d:150ms">
+          <svg viewBox="0 0 600 440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UltraMax laser projection and recliner row">
+            <defs>
+              <radialGradient id="beam" cx="50%" cy="24%" r="66%"><stop offset="0" stop-color="#9ccbff" stop-opacity=".42"/><stop offset="0.55" stop-color="#3f6ea8" stop-opacity=".12"/><stop offset="1" stop-color="#050608" stop-opacity="0"/></radialGradient>
+              <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a24b" stop-opacity=".22"/><stop offset="1" stop-color="#c9a24b" stop-opacity="0"/></linearGradient>
+            </defs>
+            <rect width="600" height="440" fill="#050608"/>
+            <rect width="600" height="440" fill="url(#beam)"/>
+            <rect x="72" y="58" width="456" height="196" fill="none" stroke="rgba(201,162,75,.4)" stroke-width="1"/>
+            <path d="M300 440 L72 254 L528 254 Z" fill="url(#cone)"/>
+            <g stroke="rgba(243,240,233,.14)" stroke-width="1">
+              <line x1="0" y1="330" x2="600" y2="330"/><line x1="0" y1="372" x2="600" y2="372"/><line x1="0" y1="414" x2="600" y2="414"/>
+            </g>
+            <g fill="none" stroke="rgba(201,162,75,.5)" stroke-width="1">
+              <rect x="86" y="342" width="66" height="46" rx="6"/><rect x="164" y="342" width="66" height="46" rx="6"/>
+              <rect x="242" y="342" width="66" height="46" rx="6"/><rect x="320" y="342" width="66" height="46" rx="6"/>
+              <rect x="398" y="342" width="66" height="46" rx="6"/><rect x="476" y="342" width="46" height="46" rx="6"/>
+            </g>
           </svg>
         </div>
       </div>
@@ -525,10 +684,10 @@
 
   <section class="block">
     <div class="wrap">
-      <div class="cta-band">
+      <div class="cta-band rv">
         <h2>Plan your visit to Universal Cinemas</h2>
         <p>Showtimes, formats and bookings for our Lahore and Multan multiplexes are all in one place.</p>
-        <a class="btn btn-light" href="https://www.universalcinemas.com" target="_blank" rel="noopener">Go to universalcinemas.com →</a>
+        <a class="btn btn-solid" href="https://www.universalcinemas.com" target="_blank" rel="noopener"><span>Go to universalcinemas.com →</span></a>
       </div>
     </div>
   </section>
@@ -538,53 +697,37 @@
 <div class="panel" id="technologies">
 
   <section class="hero">
-    <svg class="hero-art" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abstract AI network">
-      <defs><linearGradient id="techovl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#06182b" stop-opacity="0.96"/><stop offset="0.6" stop-color="#0a2540" stop-opacity="0.6"/><stop offset="1" stop-color="#1565c0" stop-opacity="0.2"/></linearGradient></defs>
-      <rect width="1440" height="800" fill="#0a2540"/>
-      <g stroke="#2a7fd4" stroke-width="1.2" opacity="0.35">
-        <line x1="200" y1="180" x2="520" y2="320"/><line x1="200" y1="180" x2="480" y2="560"/><line x1="520" y1="320" x2="860" y2="200"/>
-        <line x1="520" y1="320" x2="900" y2="520"/><line x1="480" y1="560" x2="900" y2="520"/><line x1="860" y1="200" x2="1180" y2="360"/>
-        <line x1="900" y1="520" x2="1180" y2="360"/><line x1="1180" y1="360" x2="1320" y2="620"/><line x1="480" y1="560" x2="760" y2="700"/>
-        <line x1="900" y1="520" x2="760" y2="700"/><line x1="200" y1="180" x2="860" y2="200"/>
-      </g>
-      <g fill="#5aa6ee">
-        <circle cx="200" cy="180" r="9"/><circle cx="520" cy="320" r="13"/><circle cx="480" cy="560" r="10"/><circle cx="860" cy="200" r="11"/>
-        <circle cx="900" cy="520" r="14"/><circle cx="1180" cy="360" r="12"/><circle cx="1320" cy="620" r="9"/><circle cx="760" cy="700" r="10"/>
-      </g>
-      <g fill="#c9a24b"><circle cx="520" cy="320" r="5"/><circle cx="900" cy="520" r="5"/><circle cx="1180" cy="360" r="5"/></g>
-      <rect width="1440" height="800" fill="url(#techovl)"/>
-    </svg>
     <div class="wrap hero-inner">
-      <span class="eyebrow">YS Technologies · AI Systems Integration</span>
-      <h1>AI systems built by<br>people who know<br>the <em>business</em></h1>
-      <p>YS Technologies builds intelligent systems for industries we operate in ourselves. We pair deep domain expertise with applied AI to turn real operational problems into working software.</p>
-      <div class="hero-cta">
-        <a class="btn btn-light" href="#products">Our Products</a>
-        <a class="btn btn-ghost" href="https://ystechnologies.ai" target="_blank" rel="noopener">ystechnologies.ai →</a>
+      <span class="eyebrow rv">YS Technologies · AI Systems Integration</span>
+      <h1 class="rv" style="--d:90ms">AI systems built by<br>people who know<br>the <em>business</em></h1>
+      <p class="rv" style="--d:180ms">YS Technologies builds intelligent systems for industries we operate in ourselves. We pair deep domain expertise with applied AI to turn real operational problems into working software.</p>
+      <div class="hero-cta rv" style="--d:270ms">
+        <a class="btn" href="#products"><span>Our Products</span></a>
+        <a class="btn" href="https://ystechnologies.ai" target="_blank" rel="noopener"><span>ystechnologies.ai →</span></a>
       </div>
     </div>
   </section>
 
   <section class="block">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head rv">
         <div class="kicker">Our Approach</div>
         <h2>Domain expertise first, AI second</h2>
         <p>Most AI fails because it's built by teams who don't understand the industry. We build for sectors where we have lived the operations — cotton trading, asset management and cinema — so our systems solve the problems that actually matter.</p>
       </div>
       <div class="grid g3">
-        <div class="card">
-          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2z"/><path d="M9 22h6"/></svg></div>
+        <div class="card rv">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2z"/><path d="M9 22h6"/></svg></div>
           <h3>Applied AI</h3>
           <p>Trained, domain-specific models and intelligent automation — not generic chatbots. Each system is grounded in real industry data and workflows.</p>
         </div>
-        <div class="card">
-          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h16v12H4zM2 20h20M9 16v4M15 16v4"/></svg></div>
+        <div class="card rv" style="--d:120ms">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4h16v12H4zM2 20h20M9 16v4M15 16v4"/></svg></div>
           <h3>Systems Integration</h3>
           <p>We connect live data sources, legacy systems and operational tooling into a single intelligent layer that teams actually use day to day.</p>
         </div>
-        <div class="card">
-          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="card rv" style="--d:240ms">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/><circle cx="12" cy="12" r="3"/></svg></div>
           <h3>Responsible Deployment</h3>
           <p>Governance, guardrails and transparency built in from day one, so AI scales safely inside the businesses that depend on it.</p>
         </div>
@@ -592,52 +735,63 @@
     </div>
   </section>
 
-  <section class="block alt" id="products">
+  <section class="block tone hairline-top" id="products">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head rv">
         <div class="kicker">Our Products</div>
         <h2>Purpose-built platforms for the industries we know</h2>
         <p>Each platform begins as a tool we needed ourselves, then becomes a product for the wider market.</p>
       </div>
       <div class="grid g3">
-        <div class="prod">
+        <div class="prod rv">
           <div class="top"><div class="tag">Cotton &amp; Textiles</div><h3>Cotton AI</h3><p>A trained LLM that helps Pakistani textile mills fix cotton at optimal price points — turning market data, grades and timing into clear procurement decisions.</p></div>
-          <div class="foot"><span style="font-size:13px;color:var(--slate);display:inline-flex;align-items:center;gap:7px"><span class="dot"></span>Live</span><a href="https://ysintelligence.ai" target="_blank" rel="noopener">ysintelligence.ai →</a></div>
+          <div class="foot"><span class="status"><span class="dot live"></span>Live</span><a href="https://ysintelligence.ai" target="_blank" rel="noopener">ysintelligence.ai →</a></div>
         </div>
-        <div class="prod">
+        <div class="prod rv" style="--d:120ms">
           <div class="top"><div class="tag">Asset Management</div><h3>Finance AI</h3><p>An asset management platform integrated with live market data — real-time bond and stock pricing, forecasting and valuation, industry analysis and accounting adjustments to help managers run their portfolios.</p></div>
-          <div class="foot"><span style="font-size:13px;color:var(--slate);display:inline-flex;align-items:center;gap:7px"><span class="dot"></span>In Development</span><a href="https://ystechnologies.ai" target="_blank" rel="noopener">Learn more →</a></div>
+          <div class="foot"><span class="status"><span class="dot"></span>In Development</span><a href="https://ystechnologies.ai" target="_blank" rel="noopener">Learn more →</a></div>
         </div>
-        <div class="prod">
+        <div class="prod rv" style="--d:240ms">
           <div class="top"><div class="tag">Cinema Operations</div><h3>Cinema AI</h3><p>An operations suite for cinemas: operations management, video surveillance and auditing, inventory management, automated marketing and scheduling — proven in Pakistan, built to scale globally.</p></div>
-          <div class="foot"><span style="font-size:13px;color:var(--slate);display:inline-flex;align-items:center;gap:7px"><span class="dot"></span>In Development</span><a href="https://ystechnologies.ai" target="_blank" rel="noopener">Learn more →</a></div>
+          <div class="foot"><span class="status"><span class="dot"></span>In Development</span><a href="https://ystechnologies.ai" target="_blank" rel="noopener">Learn more →</a></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="block dark">
+  <section class="block deep">
     <div class="wrap">
       <div class="split">
-        <div>
-          <div class="lead-tag" style="color:#7fb0e6">Built In-House, Proven In-Market</div>
-          <h3 style="color:#fff">We don't just consult on AI — we run on it</h3>
-          <p style="color:#b9cde4">Cotton AI, Finance AI and Cinema AI are all developed by YS Technologies and deployed across the YS Group businesses. That's our edge: we are our own toughest customer.</p>
+        <div class="rv">
+          <div class="lead-tag">Built In-House, Proven In-Market</div>
+          <h3>We don't just consult on AI — we run on it</h3>
+          <p>Cotton AI, Finance AI and Cinema AI are all developed by YS Technologies and deployed across the YS Group businesses. That's our edge: we are our own toughest customer.</p>
           <ul>
-            <li style="color:#b9cde4">Domain-trained models grounded in live operational data</li>
-            <li style="color:#b9cde4">Integrations with real market and enterprise data sources</li>
-            <li style="color:#b9cde4">Operational AI for trading desks, portfolios and cinema floors</li>
-            <li style="color:#b9cde4">A Pakistan-first model designed to export to global markets</li>
+            <li>Domain-trained models grounded in live operational data</li>
+            <li>Integrations with real market and enterprise data sources</li>
+            <li>Operational AI for trading desks, portfolios and cinema floors</li>
+            <li>A Pakistan-first model designed to export to global markets</li>
           </ul>
         </div>
-        <div class="visual">
-          <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI analytics dashboard">
-            <rect width="600" height="400" fill="#0d2b49"/>
-            <rect x="40" y="40" width="240" height="150" rx="10" fill="#11365c"/><rect x="300" y="40" width="260" height="150" rx="10" fill="#11365c"/><rect x="40" y="210" width="520" height="150" rx="10" fill="#11365c"/>
-            <polyline points="60,160 110,120 160,135 210,90 260,105" fill="none" stroke="#5aa6ee" stroke-width="3"/>
-            <g fill="#5aa6ee"><circle cx="60" cy="160" r="4"/><circle cx="110" cy="120" r="4"/><circle cx="160" cy="135" r="4"/><circle cx="210" cy="90" r="4"/><circle cx="260" cy="105" r="4"/></g>
-            <g fill="#c9a24b"><rect x="330" y="120" width="26" height="50"/><rect x="370" y="95" width="26" height="75"/><rect x="410" y="135" width="26" height="35"/><rect x="450" y="80" width="26" height="90"/><rect x="490" y="110" width="26" height="60"/></g>
-            <g fill="#1b4a78"><rect x="60" y="240" width="480" height="16" rx="4"/><rect x="60" y="270" width="420" height="16" rx="4"/><rect x="60" y="300" width="460" height="16" rx="4"/><rect x="60" y="330" width="380" height="16" rx="4"/></g>
+        <div class="visual rv" style="--d:150ms">
+          <svg viewBox="0 0 600 440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI analytics dashboard">
+            <defs>
+              <linearGradient id="spark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a24b" stop-opacity=".2"/><stop offset="1" stop-color="#e0c489"/></linearGradient>
+              <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a24b" stop-opacity=".22"/><stop offset="1" stop-color="#c9a24b" stop-opacity="0"/></linearGradient>
+            </defs>
+            <rect width="600" height="440" fill="#050608"/>
+            <g stroke="rgba(255,255,255,.05)" stroke-width="1">
+              <line x1="0" y1="88" x2="600" y2="88"/><line x1="0" y1="176" x2="600" y2="176"/><line x1="0" y1="264" x2="600" y2="264"/><line x1="0" y1="352" x2="600" y2="352"/>
+              <line x1="120" y1="0" x2="120" y2="440"/><line x1="240" y1="0" x2="240" y2="440"/><line x1="360" y1="0" x2="360" y2="440"/><line x1="480" y1="0" x2="480" y2="440"/>
+            </g>
+            <path d="M40 250 L120 190 L200 214 L280 132 L360 160 L440 96 L520 124 L560 100 L560 300 L40 300 Z" fill="url(#fill)"/>
+            <polyline points="40,250 120,190 200,214 280,132 360,160 440,96 520,124 560,100" fill="none" stroke="url(#spark)" stroke-width="1.5"/>
+            <g fill="#e0c489"><circle cx="120" cy="190" r="3"/><circle cx="280" cy="132" r="3"/><circle cx="440" cy="96" r="3.6"/></g>
+            <g fill="none" stroke="rgba(159,182,204,.34)" stroke-width="1">
+              <rect x="40" y="336" width="30" height="52"/><rect x="86" y="312" width="30" height="76"/><rect x="132" y="352" width="30" height="36"/>
+              <rect x="178" y="300" width="30" height="88"/><rect x="224" y="330" width="30" height="58"/><rect x="270" y="318" width="30" height="70"/>
+            </g>
+            <g stroke="rgba(201,162,75,.3)" fill="none" stroke-width="1"><circle cx="470" cy="330" r="54"/><circle cx="470" cy="330" r="30"/></g>
           </svg>
         </div>
       </div>
@@ -646,12 +800,12 @@
 
   <section class="block">
     <div class="wrap">
-      <div class="cta-band">
+      <div class="cta-band rv">
         <h2>Bring applied AI to your business</h2>
         <p>If you operate in an industry where AI could change the economics, let's talk about what we can build together.</p>
         <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
-          <a class="btn btn-light" href="https://ystechnologies.ai" target="_blank" rel="noopener">ystechnologies.ai →</a>
-          <a class="btn btn-solid" href="https://ysintelligence.ai" target="_blank" rel="noopener">ysintelligence.ai →</a>
+          <a class="btn btn-solid" href="https://ystechnologies.ai" target="_blank" rel="noopener"><span>ystechnologies.ai →</span></a>
+          <a class="btn" href="https://ysintelligence.ai" target="_blank" rel="noopener"><span>ysintelligence.ai →</span></a>
         </div>
       </div>
     </div>
@@ -661,23 +815,17 @@
 <!-- ============ TAB 4: GOVERNANCE ============ -->
 <div class="panel" id="governance">
 
-  <section class="hero" style="min-height:62vh">
-    <svg class="hero-art" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Governance">
-      <defs><linearGradient id="govovl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06182b" stop-opacity="0.95"/><stop offset="1" stop-color="#1565c0" stop-opacity="0.3"/></linearGradient></defs>
-      <rect width="1440" height="800" fill="#0a2540"/>
-      <g opacity="0.16" stroke="#5aa6ee" stroke-width="1.4" fill="none"><circle cx="720" cy="380" r="120"/><circle cx="720" cy="380" r="200"/><circle cx="720" cy="380" r="290"/></g>
-      <rect width="1440" height="800" fill="url(#govovl)"/>
-    </svg>
+  <section class="hero short">
     <div class="wrap hero-inner">
-      <span class="eyebrow">Leadership &amp; Governance</span>
-      <h1>The people behind<br><em>YS Group</em></h1>
-      <p>A board and leadership team combining decades of textile, banking, capital-markets and technology experience across Pakistan and abroad.</p>
+      <span class="eyebrow rv">Leadership &amp; Governance</span>
+      <h1 class="rv" style="--d:90ms">The people behind<br><em>YS Group</em></h1>
+      <p class="rv" style="--d:180ms">A board and leadership team combining decades of textile, banking, capital-markets and technology experience across Pakistan and abroad.</p>
     </div>
   </section>
 
   <section class="block">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head rv">
         <div class="kicker">Board &amp; Leadership</div>
         <h2>Directors of YS Group</h2>
         <p>Our leadership spans the three pillars of the group — trading, entertainment and technology — under common ownership and governance.</p>
@@ -685,33 +833,36 @@
 
       <div class="dirs">
 
-        <div class="dir">
+        <div class="dir rv">
           <div class="portrait">
-            <svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Portrait placeholder">
-              <rect width="200" height="260" fill="#11365c"/><circle cx="100" cy="98" r="46" fill="#1b4a78"/><path d="M30 250 Q30 168 100 168 Q170 168 170 250 Z" fill="#1b4a78"/>
-              <text x="100" y="240" text-anchor="middle" fill="#7fb0e6" font-family="Fraunces, serif" font-size="34" font-weight="600">YS</text>
+            <svg viewBox="0 0 260 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Portrait placeholder">
+              <defs><linearGradient id="p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12161d"/><stop offset="1" stop-color="#07080a"/></linearGradient></defs>
+              <rect width="260" height="300" fill="url(#p1)"/>
+              <g stroke="rgba(201,162,75,.22)" fill="none" stroke-width="1"><circle cx="130" cy="150" r="72"/><circle cx="130" cy="150" r="98"/></g>
+              <text x="130" y="168" text-anchor="middle" fill="#c9a24b" font-family="Cormorant Garamond, Georgia, serif" font-size="52" font-weight="400" letter-spacing="6">YS</text>
             </svg>
           </div>
           <div class="info">
-            <div class="pos">Chairman, YS Group</div>
+            <div class="pos">Director, YS Group</div>
             <h3>Yahya Saleem</h3>
-            <div class="sub">Director, MCB Bank Limited · CEO &amp; Director, NC Entertainment (Pvt) Limited</div>
-            <p>After graduating from the Lahore University of Management Sciences (LUMS), Mr. Yahya Saleem joined the family business as a Director of the Nishat Chunian Group, establishing a spinning mill in 1990. Since then the company has diversified into weaving, home textiles, power generation and entertainment, with Nishat Chunian Limited (NCL) ranking among the top five textile companies in Pakistan.</p>
-            <p>In 2007 the group expanded into the power sector by launching Nishat Chunian Power Ltd. (NCPL), a 200 MW Independent Power Plant supplying electricity to the national grid; both NCL and NCPL are listed on the Pakistan Stock Exchange. In 2019 he was appointed CEO and Director of NC Entertainment (Pvt) Limited, which owns and operates two multiplexes under the Universal Cinemas brand, including Pakistan's largest multiplex, and in the same year founded YSG Trading. Together with his family he established a 200-bed tertiary care hospital in Lahore in memory of Sheikh Mohammad Saleem, providing subsidized healthcare to underprivileged communities.</p>
-            <div class="tags"><span>MCB Bank Director</span><span>LUMS MBA</span><span>NC Entertainment CEO</span><span>Philanthropy</span></div>
+            <div class="sub">Director, International Cotton Association · Director, Saleem Memorial Trust Hospital · Director, MCB Bank Limited</div>
+            <p>A Director of YS Group, Yahya Saleem brings decades of leadership across Pakistan's textile, power, banking and entertainment sectors. He holds an MBA from the Lahore University of Management Sciences (LUMS) and has built and diversified a group of businesses spanning spinning, weaving, home textiles, power generation and cinema.</p>
+            <p>He serves as a Director of the International Cotton Association (ICA), the global body governing the international cotton trade, and as a Director of MCB Bank Limited, one of Pakistan's leading banks. He is also a Director of Saleem Memorial Trust Hospital — a 350-bed, not-for-profit multi-specialty hospital in Lahore built in memory of Sheikh M. Saleem — advancing subsidized, high-quality healthcare for the community.</p>
+            <div class="tags"><span>ICA Director</span><span>MCB Bank Director</span><span>Saleem Memorial Trust Hospital</span><span>LUMS MBA</span></div>
           </div>
         </div>
 
-        <div class="dir">
+        <div class="dir rv">
           <div class="portrait">
-            <svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Portrait placeholder">
-              <rect width="200" height="260" fill="#11365c"/><circle cx="100" cy="98" r="46" fill="#1b4a78"/><path d="M30 250 Q30 168 100 168 Q170 168 170 250 Z" fill="#1b4a78"/>
-              <text x="100" y="240" text-anchor="middle" fill="#7fb0e6" font-family="Fraunces, serif" font-size="34" font-weight="600">YS</text>
+            <svg viewBox="0 0 260 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Portrait placeholder">
+              <rect width="260" height="300" fill="url(#p1)"/>
+              <g stroke="rgba(201,162,75,.22)" fill="none" stroke-width="1"><circle cx="130" cy="150" r="72"/><circle cx="130" cy="150" r="98"/></g>
+              <text x="130" y="168" text-anchor="middle" fill="#c9a24b" font-family="Cormorant Garamond, Georgia, serif" font-size="52" font-weight="400" letter-spacing="6">OY</text>
             </svg>
           </div>
           <div class="info">
             <div class="pos">Director, YS Group · CEO, YS Technologies</div>
-            <h3>CEO, YS Technologies</h3>
+            <h3>Omer Yahya</h3>
             <div class="sub">Rotman MBA Candidate · BS Corporate Finance &amp; Accounting, Bentley University</div>
             <p>A Director of YS Group and Chief Executive Officer of YS Technologies, leading the group's applied-AI arm and the development of Cotton AI, Finance AI and Cinema AI. The mandate is to turn deep domain knowledge across the group's trading, asset-management and cinema operations into production-grade intelligent systems.</p>
             <p>Currently pursuing a full-time MBA at the Rotman School of Management, University of Toronto, building on a BS in Corporate Finance and Accounting from Bentley University. This combination of finance, accounting and technology grounds YS Technologies' focus on systems where rigour and real operational understanding matter most.</p>
@@ -719,18 +870,19 @@
           </div>
         </div>
 
-        <div class="dir">
+        <div class="dir rv">
           <div class="portrait">
-            <svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Portrait placeholder">
-              <rect width="200" height="260" fill="#11365c"/><circle cx="100" cy="98" r="46" fill="#1b4a78"/><path d="M30 250 Q30 168 100 168 Q170 168 170 250 Z" fill="#1b4a78"/>
-              <text x="100" y="240" text-anchor="middle" fill="#7fb0e6" font-family="Fraunces, serif" font-size="34" font-weight="600">KI</text>
+            <svg viewBox="0 0 260 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Portrait placeholder">
+              <rect width="260" height="300" fill="url(#p1)"/>
+              <g stroke="rgba(201,162,75,.22)" fill="none" stroke-width="1"><circle cx="130" cy="150" r="72"/><circle cx="130" cy="150" r="98"/></g>
+              <text x="130" y="168" text-anchor="middle" fill="#c9a24b" font-family="Cormorant Garamond, Georgia, serif" font-size="52" font-weight="400" letter-spacing="6">KI</text>
             </svg>
           </div>
           <div class="info">
-            <div class="pos">CEO, YSG Trading</div>
+            <div class="pos">CEO, YS Global</div>
             <h3>Khurram Iqbal</h3>
             <div class="sub">20+ years in textiles &amp; cotton indenting · International Cotton Association</div>
-            <p>Khurram Iqbal is the Chief Executive Officer of YSG Trading, bringing more than twenty years of experience in the textile industry and as a cotton indenting agent. His career spans the full breadth of the fibre trade — from origin selection and grade matching to contract structuring and settlement — and he has built deep relationships with both international merchants and Pakistan's leading mills.</p>
+            <p>Khurram Iqbal is the Chief Executive Officer of YS Global, bringing more than twenty years of experience in the textile industry and as a cotton indenting agent. His career spans the full breadth of the fibre trade — from origin selection and grade matching to contract structuring and settlement — and he has built deep relationships with both international merchants and Pakistan's leading mills.</p>
             <p>Khurram serves on the Rules Committee of the International Cotton Association (ICA), the global body that sets the bylaws, rules and arbitration standards governing the international cotton trade. He has hosted ICA leadership during their outreach to Pakistan's cotton community in Lahore, reflecting his standing in the global industry.</p>
             <div class="tags"><span>20+ Years Experience</span><span>ICA Rules Committee</span><span>Cotton Indenting</span><span>Textile Trade</span></div>
           </div>
@@ -740,15 +892,15 @@
     </div>
   </section>
 
-  <section class="block alt">
+  <section class="block tone">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head rv">
         <div class="kicker">Where We Operate</div>
         <h2>Headquartered in Lahore, present across four markets</h2>
         <p>Our head office anchors the group in Pakistan's textile heartland, supported by offices that connect us to global supply and capital.</p>
       </div>
-      <div class="offices">
-        <div class="office"><div class="city">Lahore</div><div class="role">Head Office</div><p>Group headquarters and the YSG Trading desk, in the heart of Pakistan's textile industry.</p></div>
+      <div class="offices rv">
+        <div class="office"><div class="city">Lahore</div><div class="role">Head Office</div><p>Group headquarters and the YS Global desk, in the heart of Pakistan's textile industry.</p></div>
         <div class="office"><div class="city">Dubai</div><div class="role">Trade &amp; Finance Hub</div><p>Gateway to Middle East and global merchant networks and trade finance.</p></div>
         <div class="office"><div class="city">Multan</div><div class="role">Regional Office</div><p>Close to southern Punjab's cotton belt and our Universal Cinemas duplex.</p></div>
         <div class="office"><div class="city">Canada</div><div class="role">International Office</div><p>North American presence supporting trade, sourcing and group expansion.</p></div>
@@ -766,11 +918,11 @@
         <p>A diversified group spanning cotton trading, premium cinema and applied artificial intelligence — headquartered in Lahore, with offices in Dubai, Multan and Canada.</p>
       </div>
       <div>
-        <h5>YSG Trading</h5>
+        <h5>YS Global</h5>
         <ul>
           <li><a href="#principals" onclick="showTab('trading')">Our Principals</a></li>
-          <li><a href="#clients" onclick="showTab('trading')">Our Clients</a></li>
-          <li><a href="#" onclick="showTab('trading');return false;">Cotton Origins</a></li>
+          <li><a href="#origins" onclick="showTab('trading')">Cotton Origins</a></li>
+          <li><a href="#principals" onclick="showTab('trading')">What We Do</a></li>
         </ul>
       </div>
       <div>
@@ -805,16 +957,805 @@
   </div>
 </footer>
 
+<!-- ============ UI LAYER ============ -->
 <script>
-  function showTab(id){
-    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    var btn=document.querySelector('.tab[data-tab="'+id+'"]');
-    if(btn) btn.classList.add('active');
-    document.getElementById('tabs').classList.remove('open');
-    window.scrollTo({top:0,behavior:'smooth'});
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- Preloader ---- */
+  function boot(){ var b=document.getElementById('boot'); if(b) b.classList.add('done'); }
+  window.addEventListener('load', function(){ setTimeout(boot, reduce ? 0 : 550); });
+  setTimeout(boot, 3000);
+
+  /* ---- Header state ---- */
+  var hdr = document.getElementById('hdr');
+  function onScroll(){ hdr.classList.toggle('solid', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  /* ---- Mobile menu ---- */
+  var menuBtn = document.getElementById('menuBtn'), tabsEl = document.getElementById('tabs');
+  menuBtn.addEventListener('click', function(){
+    tabsEl.classList.toggle('open');
+    menuBtn.classList.toggle('x');
+  });
+
+  /* ---- Reveal on scroll ---- */
+  var io = null;
+  if('IntersectionObserver' in window && !reduce){
+    io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting) e.target.classList.add('in'); });
+    }, {threshold:0.02, rootMargin:'0px 0px -4% 0px'});
+    document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.rv').forEach(function(el){ el.classList.add('in'); });
   }
+  function revealVisible(root){
+    (root||document).querySelectorAll('.rv:not(.in)').forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if(r.top < window.innerHeight * 0.92) el.classList.add('in');
+    });
+  }
+
+  /* ---- Animated counters ---- */
+  function fmt(n){ return n.toLocaleString('en-US'); }
+  function runCount(el){
+    if(el.dataset.done) return; el.dataset.done = '1';
+    var target = parseInt(el.dataset.count, 10);
+    var suffix = el.dataset.suffix || '';
+    if(reduce || isNaN(target)) return;
+    var dur = 1500, t0 = null;
+    function step(ts){
+      if(t0 === null) t0 = ts;
+      var p = Math.min((ts - t0)/dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(target * eased)) + suffix;
+      if(p < 1) requestAnimationFrame(step);
+    }
+    el.textContent = '0' + suffix;
+    requestAnimationFrame(step);
+  }
+  var cio = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ runCount(e.target); cio.unobserve(e.target); } });
+  }, {threshold:0.5}) : null;
+  document.querySelectorAll('.num[data-count]').forEach(function(el){ if(cio) cio.observe(el); });
+
+  /* ---- Tabs ---- */
+  window.showTab = function(id){
+    document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+    var panel = document.getElementById(id);
+    if(panel) panel.classList.add('active');
+    var btn = document.querySelector('.tab[data-tab="'+id+'"]');
+    if(btn) btn.classList.add('active');
+    tabsEl.classList.remove('open');
+    menuBtn.classList.remove('x');
+    window.scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'});
+    if(window.__ysBackdrop) window.__ysBackdrop(id);
+    setTimeout(function(){ revealVisible(panel); }, 60);
+  };
+  setTimeout(function(){ revealVisible(document.getElementById('trading')); }, 100);
+})();
+</script>
+
+<!-- ============ THREE.JS BACKDROP ============ -->
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.161.0/build/three.module.js" } }
+</script>
+<script type="module">
+
+import * as THREE from 'three';
+
+/* Natural Earth 110m, baked at build time — no runtime data fetch.
+   LAND: 512x256 equirectangular bitmask, row-major, MSB first.
+   BORDERS: int16 polylines, each prefixed by its point count, (lon*100, lat*100). */
+const MASK_W = 512, MASK_H = 256;
+const LAND_B64 = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADP////wAAB//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////B/9/3////jAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOP////+H/////////v/8AAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf+AP//4////////////gAAAAAAADOAAAAAfAAAAAAAAAB/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/9///4B///////////AAAAAAAY4/8AAAAAAAAAAAAAAAP/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAP/H/8AH///////////gAAAAAAP/8AAAAAAAAAAAAAAAAAfzgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/zw/f//D////////////wAAAAAAA/4IAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAHAHf+AP///////////8AAAAAAAB4PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gAAADwH//gB////////////wAAAAAAAMAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+HBwD+B4ADAAH///////////gAAAAAAAAAAAAAAAAAAD/gAAAAAAP//+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/HwngPw/gAAAAP////////8AAAAAAAAAAAAAAAAAA/4AAAAAD/////wAAAAB/8AAAAAAAAAAAAAAAAAAAAAAAB+AAB5//8AAAAA////////+AAAAAAAAAAAAAAAAAB/AAAAAAf/////gAAAAAP+DwAAAAAAAAAAAAAAAAAAAH/gAAAAAAAAAAAAAH///////+AAAAAAAAAAAAAAAAAA+AAAAAAH/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//AA4Pz8OHfAAAAA////////wAAAAAAAAAAAAAAAAAeAAAAAH///////v4H4AAHwAAAAAAAAAAAAAAAAAAAAA/97k8N84P/4AAAAAD///////wAAAAAAAAAAAAAAAAAfAAA+IB///////////gABgAAAAAAAAAAAAAAAAAAAAAf5//3g/sD///gAAAB///////4AAAAAAAAAAAAAAAAAPgAAPjff//////////4AA//4AAAAAADgAAAAAAAAAAAA8P//4Bnw////wAAAD///////gAAAAAAAAAAAAAAAAD8AAPzv////////////H+///gAAAAABAAAAD/4AAAAAAAD///gB+H////gAAB3/////84AAAAAAAAAAP+AAAAAAgAH+P///////////////////4AAAAAAAAH////gAB3IAf///CfgB/v//AAA///////4AAAAAAAAAD//gAAAAAAAA/n///////////////////+AAOAAAAAH/////4f///h///B8+A/Af/4AAAf/////wAAAAAAAAAD///4AAAAAD8H5//////////////////////x/+wAAf///////////4A8AAP+PwA/4AAAP/////gAAAAAAAAAH////8AAAYO/4/P/////////////////////////gAB///////////+BH+Dv/H8Dj/8AAP////wAAAAAAAAAAH/////4HB/////x/////////////////////////+AAH///////////////////Aw//gAH////wAAAAAAAAAAD//////Bj/////5///////////////////////////gGf/////////////////3AAf//AA////wAAABgAAAAAB////8fif/////9/////////////////////////z/8f//////////////////4AAP+HgAP///AAAP/4AAAAAB//x//wH////////////////////////////////8D4B//////////////////94B//4AAA//+AAAA//AAAAAA//wP/8B/////////////////////////////////AEAAH////////////////+fwcf/gAAP//AAAAH/gAAAAAf/8f//H////////////////////////////////+AAEAB////////////////4PnAA98AAB//wAAAAMAAAAAAf/8P////////////////////////////////////wAAAP////////////////+AAAAHzAAAP/wAAAAAAAAAAA//8P////////////////////////////////////+AAAH////////////////8ABCewHAAAB/4AAAAAAAAAAA//+D/////////////////////////////////z//4AAAD////////////////+AAAH/AAAAAP+AAAAAAAAAAAf//Af///////////////////////////////x5//gAAAAf//33////////////AAAB/+AAAAAPgAAAAAAAAAAH//4P///////////////////////////////wY//AAAAAz//74H///////////gAAAP/gAAAAAwAAAAAAAAAAB///g4H/////////////////////////////wA/wgAAAAAD/4wAB//////////4AAAH/4GAAAAAAAAAAAAAAAAP//wB/////////////////////////////x8A8AAAAAAAAt/AAAH//////////gAAB//jwAAAAAAAAAAAAAAAD4/wB///////////////////////////+AAAAeAAAAAAAAAPAAAAB/////////8AAAP//+AAAAAAAAAAAAAOAAAP8AH///////////////////////////AAAAfAAAAAAAAAHOAAAAP/////////gAAB///wAAAAAAAAAAAAD4AAJ+Ab///////////////////////////AAAAf8AAAAAAAAHAAAAAB//////////wAAf//8AAAAAAAAAAAAA8AAOPgP///////////////////////////gAAAP/AAAAAAAAPAAAAAAP//////////AAP///wAAAAAAAAAAAAPgADPgD///////////////////////////gAAAH/AAAAAAAAMAAAAAAA///////////wH///+AAAAAAAAAAAAB8AAzAA///////////////////////////gAAAB/wAAAAAAAAAAAAAAAP//////////+H////+AAAAAAAAAAAPHgAOAe///////////////////////////+AAAAf4AAAAAAAAAAAAAAAQ///////////g/////gAAAAAAAAAAPg8AD//////////////////////////////3AAAD8AAAAAAAAAAAAAAAAP//////////4P////+AAAAAAAAAAB5/gf////////////////////////////////AAA+AAAAAAAAAAAAAAAAg///////////D/////gAAAAAAAAAA8P8P////////////////////////////////wAAOAAAAAAAAAAAAAAAAAP//////////4/////wAAAAAAAAAAAH/H////////////////////////////////MAADAAAAAAAAAAAAAAAAAB////////////////GAAAAAAAAAAAB/n////////////////////////////////zAAAAAAAAAAAAAAAAAAAAA7/////////////+fjAAAAAAAAAAAAoD////////////////////////////////84AAAAAAAAAAAAAAAAAAAADP////////////8GB4AAAAAAAAAAAAT/////////////////////////////////OAAAAAAAAAAAAAAAAAAAAAd////////////88A/wAAAAAAAAAAAT/////////////////////////////////iAAAAAAAAAAAAAAAAAAAAABP///////////+/AP+AAAAAAAAAAAP/////////////////////////////////4gAAAAAAAAAAAAAAAAAAAAAb////////////fwAFgAAAAAAAAAAA/////////////////////////////////8IAAAAAAAAAAAAAAAAAAAAAD/////////////+AAYAAAAAAAAAAAH////////8///H///////////////////+DAAAAAAAAAAAAAAAAAAAAAA//////////////pgAAAAAAAAAAAAA///////4cP/+A////////////////////AAAAAAAAAAAAAAAAAAAAAAAP//////////////gAAAAAAAAAAAAAP//9///8P3/+A////////////////////gAAAAAAAAAAAAAAAAAAAAAAD/////////////PAAAAAAAAAAAAAAD//+H//+Bh//Af///////////////////wGAAAAAAAAAAAAAAAAAAAAAB/////////////DAAAAAAAAAAAAAAA//jw///gAD/4P///////////////////4B+AAAAAAAAAAAAAAAAAAAAAf////////////AAAAAAAAAAAAAAH//4wfD//wAAf/B///////////////////4B/gAAAAAAAAAAAAAAAAAAAAH////////////gAAAAAAAAAAAAAB//8AjwP/4AAB/wH//////////////////AAbAAAAAAAAAAAAAAAAAAAAAB////////////+AAAAAAAAAAAAAAf//AIfg//AeAf+Af/////////////////gAGAAAAAAAAAAAAAAAAAAAAAAf///////////wAAAAAAAAAAAAAAD//AAB8P/6/8P/wD/////////////////wABgAAAAAAAAAAAAAAAAAAAAAH///////////4AAAAAAAAAAAAAAB//gAwHz0X////+H///////////////4/4AAcAAAAAAAAAAAAAAAAAAAAAA///////////+AAAAAAAAAAAAAAAf/wAMAw8D/////A///////////////8Z4AAHAAAAAAAAAAAAAAAAAAAAAAP///////////AAAAAAAAAAAAAAAH/8ACAEHg/////wP//////////////8IPAABwAAAAAAAAAAAAAAAAAAAAAB//////////+gAAAAAAAAAAAAAAB/+AAACA8P////8B///////////////AD4AA4AAAAAAAAAAAAAAAAAAAAAAP//////////wAAAAAAAAAAAAAAAP/gAAPAOB/////Af//////////////5gPAAcAAAAAAAAAAAAAAAAAAAAAAD//////////8AAAAAAAAAAAAAAAGfgA/QQBgf////8P///////////////8DwAvAAAAAAAAAAAAAAAAAAAAAAAf//////////AAAAAAAAAAAAAAAAGAf/4AAAAjH///////////////////8A8APwAAAAAAAAAAAAAAAAAAAAAAD//////////wAAAAAAAAAAAAAAABg///AAAAAJ///////////////////8APB/8AAAAAAAAAAAAAAAAAAAAAAA//////////4AAAAAAAAAAAAAAAAf///gAAAAMf///////////////////ADA/8AAAAAAAAAAAAAAAAAAAAAAAB/////////4AAAAAAAAAAAAAAAAP///4AAAAAH///////////////////4AA7wAAAAAAAAAAAAAAAAAAAAAAAAH////////8AAAAAAAAAAAAAAAAP////AAAAAD////////////////////AA7AAAAAAAAAAAAAAAAAAAAAAAAAB////////8AAAAAAAAAAAAAAAAH/////ADAAA////////////////////wAGAAAAAAAAAAAAAAAAAAAAAAAAAAP///////+AAAAAAAAAAAAAAAAB/////8D8AAf///////////////////+ABgAAAAAAAAAAAAAAAAAAAAAAAAADn///////AAAAAAAAAAAAAAAAA//////g/+OH////////////////////gAQAAAAAAAAAAAAAAAAAAAAAAAAAAZ///////wAAAAAAAAAAAAAAAAP//////P///////////////////////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAGP////+DcAAAAAAAAAAAAAAAAD/////////////x/////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAT///+BADgAAAAAAAAAAAAAAAB//////////b//8P////////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAACf//+AAA4AAAAAAAAAAAAAAAA//////////////h////////////////4AAAAAAAAAAAAAAAAAAAAAAAAAAAADx///AAAPAAAAAAAAAAAAAAAA//////////+P//4P///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAef//wAABwAAAAAAAAAAAAAAAf//////////x///A9//////////////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAh//8AAAcAAAAAAAAAAAAAAAP//////////8P//4Af//////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMf//AAADAAAAAAAAAAAAAAAH///////////j//+gR//////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAADD//gAAAAAAAAAAAAAAAAAAB///////////8f//4MAAf///////////4gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIf/4AAAAQAAAAAAAAAAAAAA////////////H///HgAD///////////8YAAAAAAAAAAAAAAAAAAAAAAAAAAAAABD/+AAAAAAAAAAAAAAAAAAAf///////////wf////AAf//////////+GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQf/gAAHwAAAAAAAAAAAAAAH///////////+H////wAB//////////+BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/4AACPgAAAAAAAAAAAAAD////////////w////+AA/////n////4AAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAA/+AAwAOAAAAAAAAAAAAAA////////////+P////AAH///8B///4wAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAP/wB8ABwAAAAAAAAAAAAAP////////////j////gAAH///Af//8IAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAD/+AfAAPAAAAAAAAAAAAAB////////////4f///wAAA///gD//+DAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAf/gHwAAD4AAAAAAAAAAAAf///////////+D///8AAAP//gAf//DgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+H4AACfgAAAAAAAAAAAH////////////gf//+AAAD//wAD//4YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//+AAcCAAAAAAAAAAAAB////////////+H///AAAA//4AA//+AAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///AAAAAAAAAAAAAAAAAf////////////g///gAAAP/4AAP//wAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//wAAAAAAAAAAAAAAAAP////////////8H/+AAAAD/+AADv/+AABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADH8cAAAAAAAAAAAAAAAD/////////////B//AAAAAf8AAAR//wAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//wAAAAAAAAAAAAAAA/////////////4f/AAAAAH/AAAAf/+AAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/8AAAAAAAAAAAAAAAP/////////////n/AAAAAA/wAAAH//gAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP+AAAAAAAAAAAAAAAD/////////////8/AAAAAAP8AAAB//4AALAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAAAAAAAAA//////////////sAAAAAAD/AAAAM/+AACYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAIAAAAAAAAAAAAP/////////////8AAAAAAAfwAAADD/gAAhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAOgAAAAAAAAAAAB/////////////+AGAAAAAH8AAAAw/4AAEIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAf+AAAAAAAAAAAAH/////////////wfgAAAAA/AAAAMH8AAB0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AH3+6AAAAAAAAAAB///////////////wAAAAAPgAAACAcAAEFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADhD9//gAAAAAAAAAAH//////////////8AAAAAByAAAAgGAACCIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAft///8AAAAAAAAAAB///////////////AAAAAAYgAAAMBAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAx////wAAAAAAAAAAf//////////////gAAAAACcAAABgAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEf///+AAAAAAAAAAD//////////////4AAAAAAHAAAAYAAAACcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////wAAAAAAAAAAP/////////////8AAAAAAAwAAADgAACANAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////+QAAAAAAAAAB//8H//////////AAAAAAAAAAAAcAABgBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/////gAAAAAAAAAP/4B//////////gAAAAAAAAAAMHgAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////8AAAAAAAAAAwAAO/////////wAAAAAAAAAADx4AA/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////gAAAAAAAAAAAAAH////////4AAAAAAAAAAAeeAAPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/////8AAAAAAAAAAAAAA////////+AAAAAAAAAAADzgAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////AAAAAAAAAAAAAAP////////AAAAAAAAAAAAecAP/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////4AAAAAAAAAAAAAH////////AAAAAAAAAAAAD7AL/wAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////+AAAAAAAAAAAAAB////////gAAAAAAAAAAAAfAH/+IRgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///////AAAAAAAAAAAAAAf///////gAAAAAAAAAAAAH4B/+EYYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////+AAAAAAAAAAAAAH///////4AAAAAAAAAAAAA+Af/iAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH///////8AAAAAAAAAAAAB///////8AAAAAAAAAAAAAHwD/4mAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB////////wAAAAAAAAAAAAf//////+AAAAAAAAAAAAAB+Af8OAAOGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf///////+gAAAAAAAAAAAD///////AAAAAAAAAAAAAAPwH/HgAAj4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////wAAAAAAAAAAAf//////gAAAAAAAAAAAAAB+AfhsC89/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////////AAAAAAAAAAAD//////4AAAAAAAAAAAAAAPgAQLAAF//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////4AAAAAAAAAAA//////8AAAAAAAAAAAAAAB4AACYAAH/+AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//////////wAAAAAAAAAAH/////+AAAAAAAAAAAAAAAOAAAiAAAP/wUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////////8AAAAAAAAAAB//////gAAAAAAAAAAAAAAAYAAAAABB//OCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////AAAAAAAAAAAP/////8AAAAAAAAAAAAAAAPGAAAAAAf/wAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////////4AAAAAAAAAAD//////AAAAAAAAAAAAAAAA/4AAAAAH/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/////////8AAAAAAAAAAAf/////wAAAAAAAAAAAAAAAAfwAAAAD/DgACAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////AAAAAAAAAAAH/////8AAAAAAAAAAAAAAAAAA5wwAADw4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////gAAAAAAAAAAB//////AAAAAAAAAAAAAAAAAAAgwAAAAHAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/////////4AAAAAAAAAAAf/////4AAAAAAAAAAAAAAAAAAEIAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/////////8AAAAAAAAAAAH//////AAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////+AAAAAAAAAAAB//////wAAAAAAAAAAAAAAAAAAAAAQAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////AAAAAAAAAAAAf/////8AAAAAAAAAAAAAAAAAAAAA/4DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf////////gAAAAAAAAAAAP//////ABgAAAAAAAAAAAAAAAAAAf8BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH////////4AAAAAAAAAAAD//////wAYAAAAAAAAAAAAAAAAAAH/AcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////+AAAAAAAAAAAB//////8AOAAAAAAAAAAAAAAAAABz/gHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH////////gAAAAAAAAAAAf//////AHwAAAAAAAAAAAAAAAAA//4B+AAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////4AAAAAAAAAAAH//////gH8AAAAAAAAAAAAAAAAAf//gfgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////8AAAAAAAAAAAB//////wH+AAAAAAAAAAAAAAAAAP//8H4AAAACAAMAAAAAAAAAAAAAAAAAAAAAAAAAP///////AAAAAAAAAAAAf/////wB/AAAAAAAAAAAAAAAAAP///z/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///////wAAAAAAAAAAAH/////4AfwAAAAAAAAAAAAAAAAD/////wAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAP//////8AAAAAAAAAAAB/////8AH8AAAAAAAAAAAAAAAAB/////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////AAAAAAAAAAAAP////8AB/AAAAAAAAAAAAAAAAA//////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///////gAAAAAAAAAAAD////+AAfgAAAAAAAAAAAAAAAB//////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////wAAAAAAAAAAAAf////wAH4AAAAAAAAAAAAAAAD///////wAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////8AAAAAAAAAAAAH////8AD+AAAAAAAAAAAAAAAD///////8AAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////+AAAAAAAAAAAAA/////gA/AAAAAAAAAAAAAAAB////////gAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////AAAAAAAAAAAAAP////4APwAAAAAAAAAAAAAAA////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////8AAAAAAAAAAAAAD////8AD8AAAAAAAAAAAAAAAP////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////8AAAAAAAAAAAAAAf////AA+AAAAAAAAAAAAAAAH////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////8AAAAAAAAAAAAAAH////AAHgAAAAAAAAAAAAAAA/////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH////+AAAAAAAAAAAAAAB////AAAAAAAAAAAAAAAAAAAP////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/////gAAAAAAAAAAAAAAf///4AAAAAAAAAAAAAAAAAAH/////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf////4AAAAAAAAAAAAAAD///+AAAAAAAAAAAAAAAAAAA/////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH////+AAAAAAAAAAAAAAA////AAAAAAAAAAAAAAAAAAAP////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/////gAAAAAAAAAAAAAAH///wAAAAAAAAAAAAAAAAAAB/////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////wAAAAAAAAAAAAAAA///4AAAAAAAAAAAAAAAAAAAf////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////4AAAAAAAAAAAAAAAP//8AAAAAAAAAAAAAAAAAAAD////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////8AAAAAAAAAAAAAAAB//+AAAAAAAAAAAAAAAAAAAA/////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////+AAAAAAAAAAAAAAAAP//gAAAAAAAAAAAAAAAAAAAP////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////AAAAAAAAAAAAAAAAD//gAAAAAAAAAAAAAAAAAAAB//8D////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////gAAAAAAAAAAAAAAAA//wAAAAAAAAAAAAAAAAAAAAf/wAH///+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////4AAAAAAAAAAAAAAAAP/wAAAAAAAAAAAAAAAAAAAAP/wAA7///AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///8AAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAD8AAAM///gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH///EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAX//4AAAACAAAAAAAAAAAAAAAAAAAAAAAAAAB///4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//8AAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAA///+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//AAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAP///gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//gAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAH///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/4AAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAB///4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7gAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAP/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAH//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAB//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAf/kAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAFQAAAAAAAAAAAAAAAAAAAAAAAAAH/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAAAADwAAAAAAAAAAAAAAAAAAAAAAAAACf/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAv/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAD/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAD/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAA/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAAAAAAAAAAAAAAAAAAAAf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAH/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/wAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC7gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAb8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAB/gAAAAAAEAAD8A/AAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAH/+AAAAAAfyIL////j/////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAf//+PgAAH///////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAACAD//////gAP////////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA5/AAAAAAAAAAAAAAAAAAAAAAB+H//////4AH//////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPf4AAAAAAAAAAAAAAAAAAPAAH////////4B////////////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD3/AAAAAAAAAAAAAAAB/n////////////+A/////////////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAP+/4AAAAAAAAAAAGMef///////////////g///////////////////////wAAAAAAAAAAAAAAAAAAAAf4AAAAH/H+AAAAAAAAAAAH//////////////////4f//////////////////////+AAAAAAAAAAAAAAAAAAAARAAEAAAAH/gAAAAAAAAAAH///////////////////////////////////////////AAAAAAAAAAAAAABggAAAH+H/+BsD//8AAAAAAAAAAf///////////////////////////////////////////gAAAAAAAAAAAAAAAAd4AAP////////+AAAAAAAAAAD///////////////////////////////////////////AAAAAAAAAAAAB//////+AA////////4AAAAAAAAAAD//////////////////////////////////////////+AAAAAAAAAAAP//////////////////4AAAAAAAAAAP//////////////////////////////////////////+AAAAAAAAAAAD/////////////////+AAAAAAAAAAP////////////////////////////////////////////gAAAAAAAAAAP////////////////wAAAAAAAAAAD/////////////////////////////////////////////4AAAAAAAAH///////////////////4AAAAAAAAAP//////////////////////////////////////////////AAAAAAADg//////////////////+AAAAAAD+AB///////////////////////////////////////////////+AAAAAAAeA//////////////////gAAAAAB/wAf//////////////////////////////////////////////4AAAAAAAAAAA////////////////+AAAEAB/8AAA/////////////////////////////////////////////gAAAAAAAAAAAH/////////////////gD/gH/4AAAP////////////////////////////////////////////wAAAAAAAAAD+f//////////////////wAAAAAAB//////////////////////////////////////////////+AAAAAAAAAAH/////////////////////gAA/5////////////////////////////////////////////////4AAAAAAAAAAf/////////////////////wf///////////////////////////////////////////////////wAAAAAAAAAP///////////////////////////////////////////////////////////////////////////8AAAAeAAAAP///////////////////////////////////////////////////////////////////////////+AD///gAAAAH///////////////////////////////////////////////////////////////////////////////////h/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////w==';
+const BORDER_B64 = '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eOYDESzmChEo5l8R1eaxEcblohFZ5X8SGwBn05AcNdNhHBTUgByf1E0cENWAHL3V/Rvv1SccqNWNHGTWjBzU1mMcMte7G47YWhuD2C4b39cmGx/YABv919sanNYGG73Txhql0gUbKtJUGxbUfRvy0Y4bvdGzG6XS2xtc0fQb9dFnHGfTkBwEAC7XrhzW1mwcOtayHC7XrhwGAC7ijhzz4GocaOClHJ3g0ByC4cUcLuKOHCwAMN6UHH/eVRzb3qYc2N/PHITgaBx14CYcmuFrHAHjCRwO490byOP0G3nlZBvX5QcbH+XYGtfnHhoI52QZ8OXvGW7l4hli5akZfOYmGb3mwxib5nsYIuXnGCfmMRhC5JMYxeJEGaXhFxlQ4TkZkuGDGRzjkRn74rUZn+NIGoPjdRr54ekaOeIDGyjhaRs94D4bXN2BGwndpBtx3dIb49zSG8PcOBx33boced7UHDDelBwLAMzY2Bz22dAcENqzHLPZgxxK2lgcONr+GzTZ4Bv211McxNhnHFbYqBzM2NgcBwCY220cLdsiHLvaJhx+2rAcFtv1HKXc2hyY220cCQDy0OIb68+yG8/OExyWz8gcNM8FHRTS+xzh0rQcbtFUHPLQ4hsFAG/bSh042yMdLtpFHfPajR1v20odBgCG2fgd0tnKHajZTB3214Qd79fSHYbZ+B0NALvVxB2k1q0dttZ8HXnWTR2S0w8dhdMwHVXUXB0F0mId7NLgHWXVex3W1NsdMtX/HbvVxB0OAATbHh433P4djtzdHXfctx0p3YkdT+CTHdHgRB2R3Q8d5ts8HbfbpB1T29AdENr7HTXaJB4E2x4eBgCc0lUejtIIHkHS5R0D0LwdetFHHpzSVR4FAPXUWh6n010eitSHHhfVeB711FoeBAAq1bQeCtShHnLUzR4q1bQeBQCR2n4erNmAHnnZzx6s2qIekdp+HgYA6tiYHhHZbx7q1p4eS9e8HsvW+h7q2JgeDQAC3h4fe97+Hojcjh6425oeTdvDHp3bAh/n2gEfOdpQHyrboh/+2rkf59u+H7PdYB8C3h4fHAA+5Xcg0+csIJLl1h9s5tcfMuQsH/Xh/B5/4vAeOuLeHo3irR7Y4Ckek+H+HYjgwh0L3d8d/twPHrfdJh6G3W4ezt5KHqTdnR7D3v8eC95ZHwfgbh/I3XQfOdz9H5reSSCC3ygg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';
+
+const canvas = document.getElementById('gl');
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const THEMES = {
+  trading:       { land:0xdfe6ef, border:0xc9a24b, arc:0xe8cf9a, glow:0x2f5f96, marker:0xf0d9a4 },
+  entertainment: { land:0xf0e3cd, border:0xd8a659, arc:0xf3d09a, glow:0x7a4b2a, marker:0xffe1ad },
+  technologies:  { land:0xd6e4f2, border:0x8fa8c4, arc:0xe0c489, glow:0x2b5f8f, marker:0xbfd6ee },
+  governance:    { land:0xe6e2d8, border:0xb8a077, arc:0xd7bb85, glow:0x3d4a63, marker:0xe8d3a0 }
+};
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true, powerPreference:'high-performance' });
+} catch (e) { /* no WebGL — the CSS gradient backdrop stands in */ }
+
+if (renderer) {
+  const DEG = Math.PI / 180;
+  const R = 1.95;
+
+  /* ---------------------------------------------------------- data decode */
+  function bytesFrom(b64){
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  const landBits = bytesFrom(LAND_B64);
+  function isLand(lat, lon){
+    let col = Math.floor((lon + 180) / 360 * MASK_W);
+    let row = Math.floor((90 - lat) / 180 * MASK_H);
+    if (col < 0) col = 0; else if (col >= MASK_W) col = MASK_W - 1;
+    if (row < 0) row = 0; else if (row >= MASK_H) row = MASK_H - 1;
+    const bit = row * MASK_W + col;
+    return (landBits[bit >> 3] >> (7 - (bit & 7))) & 1;
+  }
+  /* lat/lon -> xyz (three-globe convention) */
+  function ll2v(lat, lon, r){
+    const p = (90 - lat) * DEG, t = (lon + 180) * DEG;
+    return new THREE.Vector3(
+      -r * Math.sin(p) * Math.cos(t),
+       r * Math.cos(p),
+       r * Math.sin(p) * Math.sin(t)
+    );
+  }
+
+  /* -------------------------------------------------------------- scene */
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 6.4);
+
+  /* Two backdrops share one renderer: the globe for the group/trading/tech
+     tabs, the auditorium for NC Entertainment. Only one is ever visible. */
+  const globeRoot = new THREE.Group();
+  scene.add(globeRoot);
+  let activeScene = 'globe';
+
+  const world = new THREE.Group();
+  const BASE_Y = -158 * DEG;                // opens on Africa / Arabia / South Asia
+  world.rotation.z = -0.36;                 // axial tilt
+  world.rotation.y = BASE_Y;
+  globeRoot.add(world);
+
+  const LIGHT = new THREE.Vector3(-0.35, 0.5, 0.79).normalize();
+
+  /* ---- opaque core so back-face dots are properly hidden ---- */
+  const coreMat = new THREE.ShaderMaterial({
+    uniforms:{ uLight:{value:LIGHT}, uHi:{value:new THREE.Color(0x101822)}, uLo:{value:new THREE.Color(0x05070a)} },
+    vertexShader:`
+      varying vec3 vN;
+      void main(){ vN = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader:`
+      uniform vec3 uLight, uHi, uLo; varying vec3 vN;
+      void main(){ float l = smoothstep(-0.7, 0.95, dot(normalize(vN), uLight));
+        gl_FragColor = vec4(mix(uLo, uHi, l), 1.0); }`
+  });
+  world.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.995, 64, 48), coreMat));
+
+  /* ---- atmosphere rim ---- */
+  const glowMat = new THREE.ShaderMaterial({
+    uniforms:{ uColor:{ value:new THREE.Color(THEMES.trading.glow) } },
+    vertexShader:`
+      varying vec3 vN;
+      void main(){ vN = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader:`
+      uniform vec3 uColor; varying vec3 vN;
+      void main(){ float i = pow(clamp(0.78 - abs(dot(normalize(vN), vec3(0,0,1))), 0.0, 1.0), 2.4);
+        gl_FragColor = vec4(uColor, 1.0) * i * 1.05; }`,
+    side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false
+  });
+  world.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.14, 64, 48), glowMat));
+
+  /* ---- land dots on evenly spaced latitude rings ---- */
+  const ROWS = window.innerWidth < 760 ? 118 : 180;
+  const dots = [];
+  for (let r = 0; r < ROWS; r++) {
+    const lat = 90 - (r + 0.5) / ROWS * 180;
+    const n = Math.max(1, Math.round(2 * ROWS * Math.cos(lat * DEG)));
+    for (let c = 0; c < n; c++) {
+      const lon = -180 + (c + 0.5) / n * 360;
+      if (isLand(lat, lon)) { const v = ll2v(lat, lon, R); dots.push(v.x, v.y, v.z); }
+    }
+  }
+  const dotGeo = new THREE.BufferGeometry();
+  dotGeo.setAttribute('position', new THREE.Float32BufferAttribute(dots, 3));
+  const dotMat = new THREE.ShaderMaterial({
+    uniforms:{
+      uColor:{ value:new THREE.Color(THEMES.trading.land) },
+      uSize:{ value: window.innerWidth < 760 ? 0.026 : 0.019 },
+      uScale:{ value: 1 }, uLight:{ value: LIGHT }
+    },
+    vertexShader:`
+      uniform float uSize, uScale; uniform vec3 uLight; varying float vShade;
+      void main(){
+        vShade = smoothstep(-0.85, 0.85, dot(normalize(normalMatrix * normalize(position)), uLight));
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = uSize * (uScale / -mv.z);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader:`
+      uniform vec3 uColor; varying float vShade;
+      void main(){
+        float d = length(gl_PointCoord - vec2(0.5));
+        if (d > 0.5) discard;
+        float a = smoothstep(0.5, 0.14, d);
+        gl_FragColor = vec4(uColor * (0.48 + vShade * 0.72), a * (0.46 + vShade * 0.54));
+      }`,
+    transparent: true, depthWrite: false
+  });
+  world.add(new THREE.Points(dotGeo, dotMat));
+
+  /* ---- country borders ---- */
+  const bBytes = bytesFrom(BORDER_B64);
+  const bInts = new Int16Array(bBytes.buffer, 0, bBytes.length >> 1);
+  const segs = [];
+  for (let i = 0; i < bInts.length; ) {
+    const n = bInts[i++];
+    let prev = null, prevLon = 0;
+    for (let k = 0; k < n; k++) {
+      const lon = bInts[i + k * 2] / 100, lat = bInts[i + k * 2 + 1] / 100;
+      const v = ll2v(lat, lon, R * 1.004);
+      if (prev && Math.abs(lon - prevLon) < 180) {      // skip antimeridian wrap
+        segs.push(prev.x, prev.y, prev.z, v.x, v.y, v.z);
+      }
+      prev = v; prevLon = lon;
+    }
+    i += n * 2;
+  }
+  const borderGeo = new THREE.BufferGeometry();
+  borderGeo.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3));
+  const borderMat = new THREE.LineBasicMaterial({
+    color: THEMES.trading.border, transparent: true, opacity: 0.34, depthWrite: false
+  });
+  world.add(new THREE.LineSegments(borderGeo, borderMat));
+
+  /* ---- the seven cotton origins, routed to the Lahore desk ---- */
+  const ORIGINS = [
+    { lat: 35.1,  lon: -90.0  },   // United States — Memphis / the Delta
+    { lat: 30.8,  lon:  31.0  },   // Egypt — Nile Delta
+    { lat: -30.3, lon: 149.8  },   // Australia — Namoi Valley
+    { lat: -13.0, lon: -56.0  },   // Brazil — Mato Grosso
+    { lat: 12.6,  lon:  -4.0  },   // West & Central Africa
+    { lat: 41.3,  lon:  69.2  },   // Central Asia — Tashkent
+    { lat: 30.2,  lon:  71.5  }    // Pakistan — Multan
+  ];
+  const HUB = { lat: 31.55, lon: 74.34 };  // Lahore
+  const hubVec = ll2v(HUB.lat, HUB.lon, R);
+
+  const markerPos = [];
+  ORIGINS.forEach(o => { const v = ll2v(o.lat, o.lon, R * 1.012); markerPos.push(v.x, v.y, v.z); });
+  markerPos.push(hubVec.x * 1.012, hubVec.y * 1.012, hubVec.z * 1.012);
+  const markerGeo = new THREE.BufferGeometry();
+  markerGeo.setAttribute('position', new THREE.Float32BufferAttribute(markerPos, 3));
+  // per-marker phase offset (gl_VertexID needs GLSL ES 3.0, so pass it as an attribute)
+  markerGeo.setAttribute('aSeed', new THREE.Float32BufferAttribute(
+    Array.from({ length: markerPos.length / 3 }, (_, i) => i * 1.3), 1));
+  const markerMat = new THREE.ShaderMaterial({
+    uniforms:{
+      uColor:{ value:new THREE.Color(THEMES.trading.marker) },
+      uSize:{ value: 0.09 }, uScale:{ value: 1 }, uTime:{ value: 0 }
+    },
+    vertexShader:`
+      uniform float uSize, uScale, uTime; attribute float aSeed;
+      varying float vPulse; varying float vFace;
+      void main(){
+        vPulse = 0.72 + 0.28 * sin(uTime * 2.2 + aSeed);
+        vFace = normalize(normalMatrix * normalize(position)).z;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = uSize * vPulse * (uScale / -mv.z);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader:`
+      uniform vec3 uColor; varying float vPulse; varying float vFace;
+      void main(){
+        float d = length(gl_PointCoord - vec2(0.5));
+        if (d > 0.5) discard;
+        float core = smoothstep(0.22, 0.05, d);
+        float halo = smoothstep(0.5, 0.16, d) * 0.42;
+        float face = smoothstep(-0.05, 0.35, vFace);
+        gl_FragColor = vec4(uColor, (core + halo) * vPulse * face);
+      }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  world.add(new THREE.Points(markerGeo, markerMat));
+
+  /* ---- animated trade arcs ---- */
+  const ARC_SEG = 96, ARC_TAIL = 26;
+  const arcs = ORIGINS.map((o, idx) => {
+    const a = ll2v(o.lat, o.lon, R);
+    const dist = a.distanceTo(hubVec);
+    const mid = a.clone().add(hubVec).multiplyScalar(0.5).normalize().multiplyScalar(R + dist * 0.42);
+    const pts = new THREE.QuadraticBezierCurve3(a, mid, hubVec).getPoints(ARC_SEG);
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({
+      color: THEMES.trading.arc, transparent: true, opacity: 0, depthWrite: false
+    });
+    const line = new THREE.Line(geo, mat);
+    world.add(line);
+
+    const headGeo = new THREE.BufferGeometry();
+    headGeo.setAttribute('position', new THREE.Float32BufferAttribute([pts[0].x, pts[0].y, pts[0].z], 3));
+    const headMat = new THREE.ShaderMaterial({
+      uniforms:{ uColor:{ value:new THREE.Color(THEMES.trading.arc) }, uSize:{ value:0.075 },
+                 uScale:{ value:1 }, uAlpha:{ value:0 } },
+      vertexShader:`
+        uniform float uSize, uScale;
+        void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
+          gl_PointSize = uSize * (uScale / -mv.z);
+          gl_Position = projectionMatrix * mv; }`,
+      fragmentShader:`
+        uniform vec3 uColor; uniform float uAlpha;
+        void main(){ float d = length(gl_PointCoord - vec2(0.5));
+          if (d > 0.5) discard;
+          gl_FragColor = vec4(uColor, smoothstep(0.5, 0.05, d) * uAlpha); }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const head = new THREE.Points(headGeo, headMat);
+    world.add(head);
+
+    return { pts, geo, mat, head, headMat, t: -idx * 0.42 - Math.random() * 0.5, speed: 0.30 + Math.random() * 0.12 };
+  });
+
+  /* ---- ambient dust ---- */
+  const DUST = 260;
+  const dpos = new Float32Array(DUST * 3), dspd = new Float32Array(DUST);
+  for (let i = 0; i < DUST; i++) {
+    dpos[i*3]   = (Math.random() - 0.5) * 15;
+    dpos[i*3+1] = (Math.random() - 0.5) * 9;
+    dpos[i*3+2] = (Math.random() - 0.5) * 4 - 1.5;
+    dspd[i] = 0.03 + Math.random() * 0.08;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
+  const dustMat = new THREE.ShaderMaterial({
+    uniforms:{ uColor:{ value:new THREE.Color(THEMES.trading.arc) }, uSize:{ value:0.03 }, uScale:{ value:1 } },
+    vertexShader:`
+      uniform float uSize, uScale;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
+        gl_PointSize = uSize * (uScale / -mv.z);
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader:`
+      uniform vec3 uColor;
+      void main(){ float d = length(gl_PointCoord - vec2(0.5));
+        if (d > 0.5) discard;
+        gl_FragColor = vec4(uColor, smoothstep(0.5, 0.0, d) * 0.4); }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  globeRoot.add(new THREE.Points(dustGeo, dustMat));
+
+  /* =====================================================================
+     AUDITORIUM  —  NC Entertainment
+     A dark house before the film: raked seating in silhouette, fluted side
+     walls, gold cove lighting, a faint projector beam. The screen sits at
+     z = 0 and the camera dollies straight down the centre line, so the
+     screen's projected size is exactly dEnd/d — which is what the DOM copy
+     overlay scales by, keeping the type crisp instead of texture-mapped.
+     ===================================================================== */
+  const CINE_FOV = 42;
+  const cineCam = new THREE.PerspectiveCamera(CINE_FOV, 1, 0.05, 60);
+  const cinema = new THREE.Group();
+  cinema.visible = false;
+  scene.add(cinema);
+  /* the room; hidden outright once the screen fills the viewport so no
+     stray geometry can clip into the final full-bleed frame */
+  const house = new THREE.Group();
+  cinema.add(house);
+
+  const SCREEN_H = 2.0;                                   // world units
+  let   SCREEN_W = 3.56;                                  // set by layout()
+  const D_END = (SCREEN_H / 2) / Math.tan(CINE_FOV / 2 * DEG);   // screen fills viewport
+  let   D_START = D_END / 0.36;
+  const C = {                                             // house palette
+    seat:0x1a222c, seatLo:0x0b0e12, rim:0xc9a24b,
+    wall:0x0a0c10, flute:0x8a6f36, cove:0xc9a24b, warm:0xd8b06a
+  };
+
+  /* ---- screen ---- */
+  const screenMat = new THREE.ShaderMaterial({
+    uniforms:{ uWarm:{ value:new THREE.Color(C.warm) }, uTime:{ value:0 }, uFill:{ value:0 } },
+    vertexShader:`
+      varying vec2 vUv;
+      void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader:`
+      uniform vec3 uWarm; uniform float uTime, uFill; varying vec2 vUv;
+      void main(){
+        vec2 p = vUv - 0.5;
+        /* uFill opens the vignette and flattens the falloff so the glow
+           reaches every edge once the screen has taken over the viewport */
+        float vig  = smoothstep(mix(0.74, 1.9, uFill), 0.04, length(p * vec2(1.0, 1.32)));
+        float grad = mix(mix(0.55, 1.0, vUv.y), 1.0, uFill);
+        float shimmer = 0.97 + 0.03 * sin(uTime * 0.7 + vUv.y * 3.0);
+        gl_FragColor = vec4(uWarm * (0.055 + mix(0.15, 0.20, uFill) * vig * grad) * shimmer, 1.0);
+      }`
+  });
+  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), screenMat);
+  cinema.add(screenMesh);
+
+  /* dark end wall the screen is inset into, plus its gold reveal */
+  const endWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(30, 20),
+    new THREE.MeshBasicMaterial({ color: 0x07080a })
+  );
+  endWall.position.z = -0.06;
+  house.add(endWall);
+
+  const bezel = new THREE.Group();
+  house.add(bezel);
+  const bezelMat = new THREE.MeshBasicMaterial({ color: C.rim, transparent:true, opacity:0.5 });
+  const bezelBars = [0,1,2,3].map(() => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bezelMat);
+    m.position.z = 0.004; bezel.add(m); return m;
+  });
+
+  /* ---- raked seating ---- */
+  const SEAT_ROWS = 18, SEATS = 24, PITCH = 0.145, ROW_D = 0.17, RAKE = 0.038;
+  const Z0 = 2.72, Y0 = -1.02;
+  const N_SEATS = SEAT_ROWS * SEATS;
+  const backGeo = new THREE.BoxGeometry(0.125, 0.13, 0.045);
+  const baseGeo = new THREE.BoxGeometry(0.135, 0.028, 0.105);
+  const rimGeo  = new THREE.BoxGeometry(0.125, 0.006, 0.022);
+  const backs = new THREE.InstancedMesh(backGeo, new THREE.MeshBasicMaterial(), N_SEATS);
+  const bases = new THREE.InstancedMesh(baseGeo, new THREE.MeshBasicMaterial(), N_SEATS);
+  const rims  = new THREE.InstancedMesh(rimGeo,  new THREE.MeshBasicMaterial({ transparent:true, opacity:0.32 }), N_SEATS);
+  const m4 = new THREE.Object3D();
+  const cSeat = new THREE.Color(), cRim = new THREE.Color();
+  const seatHi = new THREE.Color(C.seat), seatLo = new THREE.Color(C.seatLo), rimCol = new THREE.Color(C.rim);
+  let si = 0;
+  for (let r = 0; r < SEAT_ROWS; r++) {
+    const z = Z0 + r * ROW_D;
+    const y = Y0 + r * RAKE;
+    /* light falls off with distance from the screen, so back rows go darker */
+    const fall = Math.pow(1 - r / SEAT_ROWS, 1.4);
+    for (let s = 0; s < SEATS; s++) {
+      const x = (s - (SEATS - 1) / 2) * PITCH;
+      const zc = z + x * x * 0.10;                 // gentle curve toward the screen
+      const yaw = -Math.atan(x * 0.16);
+      const edge = 1 - Math.min(1, Math.abs(x) / 1.9) * 0.45;
+      const k = (0.30 + 0.70 * fall) * edge;
+
+      m4.position.set(x, y + 0.10, zc); m4.rotation.set(0, yaw, 0); m4.updateMatrix();
+      backs.setMatrixAt(si, m4.matrix);
+      m4.position.set(x, y + 0.028, zc + 0.055); m4.updateMatrix();
+      bases.setMatrixAt(si, m4.matrix);
+      m4.position.set(x, y + 0.168, zc); m4.updateMatrix();
+      rims.setMatrixAt(si, m4.matrix);
+
+      cSeat.copy(seatLo).lerp(seatHi, k);
+      backs.setColorAt(si, cSeat);
+      bases.setColorAt(si, cSeat);
+      cRim.copy(rimCol).multiplyScalar(0.05 + 0.20 * k);
+      rims.setColorAt(si, cRim);
+      si++;
+    }
+  }
+  [backs, bases, rims].forEach(m => {
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    house.add(m);
+  });
+
+  /* ---- side walls with vertical fluting, and the gold cove above ---- */
+  const WALL_X = 2.33, WALL_Z0 = 0.0, WALL_Z1 = 6.5;
+  const wallMat = new THREE.MeshBasicMaterial({ color: C.wall, side: THREE.DoubleSide });
+  [-1, 1].forEach(sx => {
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(WALL_Z1 - WALL_Z0, 2.6), wallMat);
+    w.rotation.y = sx * Math.PI / 2;
+    w.position.set(sx * WALL_X, 0.15, (WALL_Z0 + WALL_Z1) / 2);
+    house.add(w);
+  });
+
+  const FLUTES = 19;
+  const fluteGeo = new THREE.BoxGeometry(0.012, 1.2, 0.012);
+  const flutes = new THREE.InstancedMesh(fluteGeo, new THREE.MeshBasicMaterial(), FLUTES * 2);
+  const cFl = new THREE.Color(), flCol = new THREE.Color(C.flute);
+  let fi = 0;
+  for (let s = 0; s < 2; s++) {
+    const sx = s ? 1 : -1;
+    for (let i = 0; i < FLUTES; i++) {
+      const z = WALL_Z0 + 0.25 + i * ((WALL_Z1 - WALL_Z0 - 0.5) / (FLUTES - 1));
+      m4.position.set(sx * (WALL_X - 0.02), 0.1, z);
+      m4.rotation.set(0, 0, 0); m4.updateMatrix();
+      flutes.setMatrixAt(fi, m4.matrix);
+      cFl.copy(flCol).multiplyScalar(0.20 + 0.80 * Math.pow(1 - i / FLUTES, 1.6));
+      flutes.setColorAt(fi, cFl);
+      fi++;
+    }
+  }
+  flutes.instanceMatrix.needsUpdate = true;
+  if (flutes.instanceColor) flutes.instanceColor.needsUpdate = true;
+  house.add(flutes);
+
+  const coveMat = new THREE.MeshBasicMaterial({ color: C.cove, transparent:true, opacity:0.55 });
+  [-1, 1].forEach(sx => {
+    const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.018, WALL_Z1 - WALL_Z0 - 0.3), coveMat);
+    c1.position.set(sx * (WALL_X - 0.03), 1.32, (WALL_Z0 + WALL_Z1) / 2);
+    house.add(c1);
+  });
+
+  /* ---- ceiling + floor ---- */
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(WALL_X * 2, WALL_Z1 - WALL_Z0), wallMat);
+  ceil.rotation.x = Math.PI / 2;
+  ceil.position.set(0, 1.42, (WALL_Z0 + WALL_Z1) / 2);
+  house.add(ceil);
+
+  /* Rake sign matters: +0.16 tipped the floor UP toward the screen, putting its
+     far edge at y = -0.66 — above the screen's bottom edge at y = -1.0 — so the
+     floor stood in front of the screen and cropped it. It must fall toward the
+     screen and rise toward the back, at the same slope as the seat rows. */
+  const FLOOR_TILT = Math.atan(RAKE / ROW_D);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(WALL_X * 2, WALL_Z1 - WALL_Z0),
+    new THREE.MeshBasicMaterial({ color: 0x050608, side: THREE.DoubleSide }));
+  floor.rotation.x = -Math.PI / 2 - FLOOR_TILT;
+  floor.position.set(0, -0.94, (WALL_Z0 + WALL_Z1) / 2);
+  house.add(floor);
+
+  /* ---- projector beam + motes ---- */
+  const beamGeo = new THREE.ConeGeometry(1.0, 7.4, 40, 1, true);
+  const beamMat = new THREE.ShaderMaterial({
+    uniforms:{ uColor:{ value:new THREE.Color(C.warm) } },
+    vertexShader:`
+      varying vec2 vUv; varying vec3 vN;
+      void main(){ vUv = uv; vN = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader:`
+      uniform vec3 uColor; varying vec2 vUv; varying vec3 vN;
+      void main(){
+        float edge = pow(1.0 - abs(dot(normalize(vN), vec3(0.0,0.0,1.0))), 1.6);
+        float len  = smoothstep(0.0, 0.55, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+        gl_FragColor = vec4(uColor, edge * len * 0.055);
+      }`,
+    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide
+  });
+  const beam = new THREE.Mesh(beamGeo, beamMat);
+  beam.rotation.x = -Math.PI / 2;
+  beam.position.set(0, 1.16, 3.75);
+  beam.scale.set(1.5, 1, 0.42);
+  house.add(beam);
+
+  const MOTES = 320;
+  const mpos = new Float32Array(MOTES * 3), mspd = new Float32Array(MOTES);
+  for (let i = 0; i < MOTES; i++) {
+    mpos[i*3]   = (Math.random() - 0.5) * 3.4;
+    mpos[i*3+1] = 0.35 + Math.random() * 0.95;
+    mpos[i*3+2] = Math.random() * 7.2;
+    mspd[i] = 0.012 + Math.random() * 0.035;
+  }
+  const moteGeo = new THREE.BufferGeometry();
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(mpos, 3));
+  const moteMat = new THREE.ShaderMaterial({
+    uniforms:{ uColor:{ value:new THREE.Color(C.warm) }, uSize:{ value:0.014 }, uScale:{ value:1 } },
+    vertexShader:`
+      uniform float uSize, uScale;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
+        gl_PointSize = uSize * (uScale / -mv.z);
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader:`
+      uniform vec3 uColor;
+      void main(){ float d = length(gl_PointCoord - vec2(0.5));
+        if (d > 0.5) discard;
+        gl_FragColor = vec4(uColor, smoothstep(0.5, 0.0, d) * 0.5); }`,
+    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending
+  });
+  house.add(new THREE.Points(moteGeo, moteMat));
+
+  /* ---- scroll choreography ---- */
+  const stageEl = document.getElementById('cinemaStage');
+  const copyEl  = document.getElementById('screenCopy');
+  let cineT = 0;
+
+  const stickyEl = stageEl ? stageEl.querySelector('.stage-sticky') : null;
+  function cinemaProgress(){
+    if (!stageEl) return 0;
+    const r = stageEl.getBoundingClientRect();
+    /* measure the runway against the pinned child's own height: the stage is
+       sized in vh while the sticky child is dvh, and those differ whenever
+       browser chrome overlays the viewport */
+    const pinned = stickyEl ? stickyEl.getBoundingClientRect().height : window.innerHeight;
+    const span = r.height - pinned;
+    if (span <= 0) return 1;
+    return Math.min(1, Math.max(0, -r.top / span));
+  }
+
+  function sizeScreen(aspect){
+    /* a screen matching a portrait viewport would be a portrait cinema screen;
+       keeping it landscape simply over-fills the width, which is still full-bleed */
+    SCREEN_W = SCREEN_H * Math.max(aspect, 1.2);
+    screenMesh.scale.set(SCREEN_W, SCREEN_H, 1);
+    const t = 0.006, hw = SCREEN_W / 2, hh = SCREEN_H / 2;
+    bezelBars[0].scale.set(SCREEN_W + t * 2, t, 1); bezelBars[0].position.y =  hh;
+    bezelBars[1].scale.set(SCREEN_W + t * 2, t, 1); bezelBars[1].position.y = -hh;
+    bezelBars[2].scale.set(t, SCREEN_H, 1);         bezelBars[2].position.x = -hw;
+    bezelBars[3].scale.set(t, SCREEN_H, 1);         bezelBars[3].position.x =  hw;
+  }
+
+  const CAM_Y0 = 0.58;                       // start above the back rows, settle to screen centre
+  const TAN_H = Math.tan(CINE_FOV / 2 * DEG);
+
+  function updateCinema(dt){
+    cineT = reduce ? 1 : cinemaProgress();
+    /* Land the dolly at 55% of the runway. The remaining 45% is dwell time on
+       the full-bleed screen while the stage is still pinned — without it the
+       final state exists for only a few pixels of scroll and the next section
+       creeps up over the bottom before you ever see it fill. */
+    const tt = Math.min(1, cineT / 0.55);
+    /* ease-in: hold the wide shot of the house, then close on the screen */
+    const e = Math.pow(tt, 1.9);
+    const d = D_START + (D_END * 0.93 - D_START) * e;
+    const camY = CAM_Y0 * (1 - Math.pow(tt, 2.6));
+    /* the camera never tilts — it stays axis-aligned so the screen's projected
+       rect stays a plain centred box the DOM overlay can match exactly */
+    cineCam.position.set(0, camY, d);
+    cineCam.rotation.set(0, 0, 0);
+
+    if (copyEl) {
+      /* screen height fraction is exactly D_END / d; raising the camera pushes
+         the screen centre down the viewport by camY / (d * tan(fov/2)) */
+      const dy = (camY / (d * TAN_H)) * (window.innerHeight / 2);
+      copyEl.style.transform = `translateY(${dy.toFixed(2)}px) scale(${Math.min(1, D_END / d)})`;
+      /* eyebrow, body copy and CTAs resolve as the camera closes in; at the
+         far end they would be sub-pixel and illegible */
+      copyEl.style.setProperty('--sub', String(Math.min(1, Math.max(0, (cineT - 0.15) / 0.25))));
+    }
+
+    screenMat.uniforms.uTime.value += dt;
+    const fill = Math.min(1, Math.max(0, (cineT - 0.34) / 0.18));
+    screenMat.uniforms.uFill.value = fill;
+    house.visible = fill < 0.995;
+    const mp = moteGeo.attributes.position;
+    for (let i = 0; i < MOTES; i++) {
+      let y = mp.getY(i) + mspd[i] * dt;
+      if (y > 1.35) y = 0.3;
+      mp.setY(i, y);
+    }
+    mp.needsUpdate = true;
+  }
+
+  /* -------------------------------------------------------------- themes */
+  const cur = {}, tgt = {};
+  for (const k of ['land','border','arc','glow','marker']) {
+    cur[k] = new THREE.Color(THEMES.trading[k]);
+    tgt[k] = new THREE.Color(THEMES.trading[k]);
+  }
+  let currentTab = 'trading';
+  function applyScene(){
+    /* matches the CSS breakpoint: below it the entertainment hero is a plain
+       hero, so nothing is drawn behind it at all */
+    const narrow = window.innerWidth <= 880;
+    const prev = activeScene;
+    activeScene = currentTab !== 'entertainment' ? 'globe' : (narrow ? 'none' : 'cinema');
+    cinema.visible    = activeScene === 'cinema';
+    globeRoot.visible = activeScene === 'globe';
+    if (activeScene !== prev) sceneCleared = false;
+  }
+  window.__ysBackdrop = function (id) {
+    const t = THEMES[id] || THEMES.trading;
+    for (const k of ['land','border','arc','glow','marker']) tgt[k].setHex(t[k]);
+    currentTab = id;
+    applyScene();
+    layout();
+  };
+
+  /* ------------------------------------------------------------- pointer */
+  const ptr = { x:0, y:0, tx:0, ty:0 };
+  window.addEventListener('pointermove', e => {
+    ptr.tx = (e.clientX / window.innerWidth  - 0.5) * 2;
+    ptr.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive:true });
+
+  /* -------------------------------------------------------------- layout */
+  function layout(){
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    const s = renderer.domElement.height * 0.5;
+    dotMat.uniforms.uScale.value = s;
+    markerMat.uniforms.uScale.value = s;
+    dustMat.uniforms.uScale.value = s;
+    moteMat.uniforms.uScale.value = s;
+    arcs.forEach(a => { a.headMat.uniforms.uScale.value = s; });
+
+    /* auditorium: the screen takes the viewport's aspect so it can fill it exactly */
+    cineCam.aspect = w / h;
+    cineCam.updateProjectionMatrix();
+    sizeScreen(w / h);
+    D_START = D_END / 0.34;
+
+    const wide = w >= 1000;
+    /* narrow screens: drop the globe low so it rises behind the CTAs
+       instead of sitting under the headline */
+    world.position.set(wide ? 2.25 : 0.15, wide ? 0.15 : -2.6, 0);
+    world.scale.setScalar(wide ? 0.74 : 0.8);
+  }
+  layout();
+  window.addEventListener('resize', () => { applyScene(); layout(); });
+
+  /* ---------------------------------------------------------------- loop */
+  let running = true, last = performance.now(), clock = 0, sceneCleared = false;
+  document.addEventListener('visibilitychange', () => {
+    running = !document.hidden;
+    if (running) { last = performance.now(); requestAnimationFrame(tick); }
+  });
+
+  function tick(now){
+    if (!running) return;
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    clock += dt;
+    requestAnimationFrame(tick);
+
+    for (const k of ['land','border','arc','glow','marker']) cur[k].lerp(tgt[k], 0.05);
+
+    if (activeScene === 'none') {
+      if (!sceneCleared) { renderer.clear(); sceneCleared = true; }
+      return;
+    }
+
+    if (activeScene === 'cinema') {
+      /* the stage is taller than the viewport, so it stays live longer */
+      const past = stageEl ? stageEl.getBoundingClientRect().bottom < -20 : true;
+      if (past) return;
+      updateCinema(dt);
+      renderer.render(scene, cineCam);
+      return;
+    }
+
+    /* the backdrop only shows through the hero — skip the work below it */
+    if (window.scrollY > window.innerHeight * 1.05) return;
+
+    dotMat.uniforms.uColor.value.copy(cur.land);
+    borderMat.color.copy(cur.border);
+    glowMat.uniforms.uColor.value.copy(cur.glow);
+    markerMat.uniforms.uColor.value.copy(cur.marker);
+    markerMat.uniforms.uTime.value = clock;
+    dustMat.uniforms.uColor.value.copy(cur.arc);
+
+    if (!reduce) {
+      /* sway around the Africa-Asia face rather than rotating fully: a complete
+         revolution spends a third of its cycle showing an empty Pacific */
+      world.rotation.y = BASE_Y + Math.sin(clock * 0.055) * 0.38;
+      ptr.x += (ptr.tx - ptr.x) * 0.045;
+      ptr.y += (ptr.ty - ptr.y) * 0.045;
+      world.rotation.x = ptr.y * 0.12;
+      camera.position.x = -ptr.x * 0.4;
+      camera.position.y =  ptr.y * 0.24;
+      camera.lookAt(world.position.x * 0.4, 0, 0);
+
+      for (const arc of arcs) {
+        arc.t += dt * arc.speed;
+        if (arc.t >= 1.55) arc.t = -Math.random() * 0.5;
+        arc.mat.color.copy(cur.arc);
+        arc.headMat.uniforms.uColor.value.copy(cur.arc);
+        const p = Math.max(0, Math.min(arc.t, 1));
+        const head = Math.floor(p * ARC_SEG);
+        const start = Math.max(0, head - ARC_TAIL);
+        arc.geo.setDrawRange(start, Math.max(0, head - start));
+        const fade = arc.t < 0 ? 0 : (arc.t > 1 ? Math.max(0, 1 - (arc.t - 1) * 1.8) : 1);
+        arc.mat.opacity = 0.85 * fade;
+        arc.headMat.uniforms.uAlpha.value = (arc.t > 0 && arc.t <= 1) ? fade : 0;
+        const hp = arc.pts[Math.min(head, arc.pts.length - 1)];
+        const ha = arc.head.geometry.attributes.position;
+        ha.setXYZ(0, hp.x, hp.y, hp.z);
+        ha.needsUpdate = true;
+      }
+
+      const dp = dustGeo.attributes.position;
+      for (let i = 0; i < DUST; i++) {
+        let y = dp.getY(i) + dspd[i] * dt;
+        if (y > 4.6) y = -4.6;
+        dp.setY(i, y);
+      }
+      dp.needsUpdate = true;
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  canvas.classList.add('ready');
+  requestAnimationFrame(tick);
+}
 </script>
 </body>
 </html>
